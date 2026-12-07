@@ -1,0 +1,103 @@
+MegaforBB License 1.0
+Copyright (c) 2026 Megabre — Ali Çömez (Slaweally)
+https://www.megaforbb.org · https://megabre.com
+
+Türkçe metin aşağıdadır. English text follows. Çelişki halinde Türkçe metin geçerlidir.
+In case of conflict, the Turkish text prevails.
+
+======================================================================
+TÜRKÇE
+======================================================================
+
+"Yazılım": MegaforBB çekirdeği, temaları, eklentileri, belgeleri ve bunlardan
+türetilen her çalışma.
+
+1. İzin
+Bu lisansın koşullarına uyan herkes Yazılımı ücretsiz olarak; ticari siteler
+dahil kullanabilir, kopyalayabilir, değiştirebilir ve dağıtabilir.
+
+2. Telif ve lisans bildirimi
+Her kopyada ve türetilmiş çalışmada bu lisans metni ve telif bildirimi korunur.
+Değiştirilmiş sürümler dağıtılırken değiştirildiği açıkça belirtilir ve bu
+lisans aynı koşullarla uygulanır.
+
+3. Zorunlu alt bilgi ibaresi
+Yazılımla çalışan her sitenin, ziyaretçilere sunulan sayfalarının alt
+bilgisinde (footer) "MegaforBB" ve "Megabre" ibareleri, sırasıyla
+https://www.megaforbb.org ve https://megabre.com adreslerine bağlantılı olarak
+görünür biçimde bulunmak zorundadır. Bu ibareler kaldırılamaz, değiştirilemez,
+gizlenemez, okunamayacak hale getirilemez ve bağlantıları bozulamaz. Bu koşul
+özel temalar, değiştirilmiş sürümler ve türetilmiş çalışmalar için de geçerlidir.
+
+4. Satış yasağı
+Yazılımın kendisi veya türetilmiş bir sürümü ücret karşılığı satılamaz,
+kiralanamaz veya lisanslanamaz. Barındırma, kurulum, bakım, özelleştirme ve
+destek hizmetleri ücretli olarak verilebilir.
+
+5. Adlar ve markalar
+3. maddedeki zorunlu ibare dışında bu lisans "MegaforBB" ve "Megabre" adlarını
+veya logolarını kullanma hakkı vermez. Türetilmiş bir çalışma, resmi MegaforBB
+ürünü izlenimi veremez.
+
+6. Üçüncü taraf bileşenler
+Yazılımla birlikte gelen üçüncü taraf kütüphaneler kendi lisanslarına tabidir.
+
+7. Sona erme
+Koşullardan herhangi biri ihlal edilirse bu lisansla verilen haklar sona erer.
+İhlal 30 gün içinde giderilirse haklar yeniden geçerli olur.
+
+8. Sonraki sürümler
+Hak sahibi ileriki sürümleri farklı koşullarla yayınlayabilir. Bu lisansla
+yayınlanmış sürümler için verilen haklar geri alınmaz.
+
+9. Garanti ve sorumluluk reddi
+YAZILIM "OLDUĞU GİBİ", AÇIK VEYA ZIMNİ HİÇBİR GARANTİ OLMADAN SUNULUR. HAK
+SAHİBİ, YAZILIMIN KULLANIMINDAN DOĞAN HİÇBİR ZARARDAN SORUMLU TUTULAMAZ.
+
+======================================================================
+ENGLISH
+======================================================================
+
+"Software" means the MegaforBB core, themes, plugins, documentation and any
+work derived from them.
+
+1. Grant
+Anyone who complies with this license may use (including on commercial sites),
+copy, modify and distribute the Software free of charge.
+
+2. Notices
+Every copy and derivative work must keep this license and the copyright notice.
+Modified versions must state that they were modified and must be distributed
+under these same terms.
+
+3. Mandatory footer attribution
+Every site running the Software must visibly show "MegaforBB" and "Megabre" in
+the footer of its pages, linked to https://www.megaforbb.org and
+https://megabre.com respectively. These credits may not be removed, altered,
+hidden, made unreadable or unlinked. This applies to custom themes, modified
+versions and derivative works.
+
+4. No sale
+The Software or a derivative of it may not be sold, rented or sublicensed for a
+fee. Paid hosting, installation, maintenance, customization and support services
+are allowed.
+
+5. Names and marks
+Apart from the credit required in section 3, no right to use the names or logos
+"MegaforBB" or "Megabre" is granted. A derivative work may not present itself as
+an official MegaforBB product.
+
+6. Third-party components
+Third-party libraries shipped with the Software remain under their own licenses.
+
+7. Termination
+Rights end if any condition is breached. They are reinstated if the breach is
+cured within 30 days.
+
+8. Later versions
+The copyright holder may release later versions under different terms. Rights
+granted for versions released under this license are not revoked.
+
+9. Disclaimer
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY DAMAGES ARISING FROM ITS USE.

@@ -21,6 +21,14 @@
 
 `tools/` altındaki öz sınama betikleri çekirdek kurulumunun `tools/` dizinine kopyalanarak çalıştırılır.
 
+## Lisans
+
+Ücretsizdir ([MegaforBB License 1.0](LICENSE)). Koşullar kısaca:
+
+- Sitenizin alt bilgisinde **MegaforBB** ve **Megabre** ibareleri bağlantılarıyla görünür kalmalıdır.
+- Yazılımın kendisi satılamaz; kurulum, barındırma ve özelleştirme hizmeti satılabilir.
+- Kopyalarda lisans ve telif bildirimi korunur.
+
 ## Katkı
 
 Önce bir [issue](https://github.com/MegaforBB/plugins/issues) açın, ardından ona bağlı bir pull request gönderin.
