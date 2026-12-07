@@ -1,0 +1,129 @@
+{% extends "base.html.twig" %}
+{% block head_extra %}<link rel="stylesheet" href="{{ core_url('vitrin/varlik/stil') }}?v={{ scAssetVer }}"><script>document.documentElement.classList.add('sc-js')</script>{% endblock %}
+
+{% block content %}
+{% set o = old|default({}) %}
+{% set isEdit = mode == 'edit' %}
+{% set action = isEdit ? core_url('vitrin/' ~ item.slug ~ '/duzenle') : core_url('vitrin') %}
+{% set curType = o.type is defined ? o.type : (item ? item.type : 'plugin') %}
+{% set curPrice = o.price is defined ? o.price : (item and item.price_cents > 0 ? (item.currency == 'POINTS' ? item.price_cents : (item.price_cents / 100)) : 0) %}
+{% set curGate = o.gate is defined ? o.gate : (item ? item.gate : 'login') %}
+{% set curMode = o.purchase_mode is defined ? o.purchase_mode : (item.purchase_mode|default('points')) %}
+{% set curCur = o.currency is defined ? o.currency : (item.currency|default('POINTS')) %}
+<main class="sc-wrap">
+  <h1 class="sc-title">{{ core_e(isEdit ? core__('showcase.edit_title') : core__('showcase.share_title')) }}</h1>
+  <p class="sc-muted">{{ core_e(core__('showcase.form_intro')) }}</p>
+
+  <form method="post" action="{{ action }}" enctype="multipart/form-data" class="sc-form" novalidate>
+    {{ core_csrf_field('showcase')|raw }}
+
+    <fieldset>
+      <legend>1 · {{ core_e(core__('showcase.step_basic')) }}</legend>
+      <div class="sc-types" role="radiogroup" aria-label="{{ core_e(core__('showcase.type')) }}">
+        {% for t, icon in {core: 'fa-gear', theme: 'fa-palette', plugin: 'fa-puzzle-piece'} %}
+          <label><input type="radio" name="type" value="{{ t }}" {{ curType == t ? 'checked' : '' }} required><i class="fa-solid {{ icon }}" aria-hidden="true"></i><span><strong>{{ core_e(core__('showcase.type_' ~ t)) }}</strong></span><small class="sc-muted">{{ core_e(core__('showcase.type_' ~ t ~ '_hint')) }}</small></label>
+        {% endfor %}
+      </div>
+      <div class="sc-field"><label for="f-title">{{ core_e(core__('showcase.f_title')) }} *</label><input id="f-title" class="sc-input" name="title" maxlength="80" required value="{{ core_e(o.title is defined ? o.title : (item ? item.title : '')) }}"></div>
+      <div class="sc-field"><label for="f-sum">{{ core_e(core__('showcase.f_summary')) }} *</label><input id="f-sum" class="sc-input" name="summary" maxlength="160" required value="{{ core_e(o.summary is defined ? o.summary : (item ? item.summary : '')) }}"><small>{{ core_e(core__('showcase.f_summary_hint')) }}</small></div>
+      <div class="sc-row2">
+        <div class="sc-field"><label for="f-cat">{{ core_e(core__('showcase.category')) }} *</label>
+          <select id="f-cat" class="sc-select" name="category_id" required><option value="">—</option>
+            {% set curCat = o.category_id is defined ? o.category_id : (item ? item.category_id : 0) %}
+            {% for c in categories %}<option value="{{ c.id }}" {{ curCat == c.id ? 'selected' : '' }}>{{ core_e(c.name) }}{% if c.type %} ({{ core_e(core__('showcase.type_' ~ c.type)) }}){% endif %}</option>{% endfor %}
+          </select></div>
+        <div class="sc-field"><label for="f-lic">{{ core_e(core__('showcase.license')) }}</label><input id="f-lic" class="sc-input" name="license" maxlength="40" list="sc-licenses" value="{{ core_e(o.license is defined ? o.license : (item ? item.license : '')) }}">
+          <datalist id="sc-licenses"><option value="GPL-3.0"><option value="MIT"><option value="Apache-2.0"><option value="Proprietary"></datalist></div>
+      </div>
+      <div class="sc-row2">
+        <div class="sc-field"><label for="f-demo">{{ core_e(core__('showcase.demo')) }}</label><input id="f-demo" class="sc-input" type="url" name="demo_url" maxlength="255" placeholder="https://" value="{{ core_e(o.demo_url is defined ? o.demo_url : (item ? item.demo_url : '')) }}"></div>
+        <div class="sc-field"><label for="f-sup">{{ core_e(core__('showcase.support')) }}</label><input id="f-sup" class="sc-input" type="url" name="support_url" maxlength="255" placeholder="https://" value="{{ core_e(o.support_url is defined ? o.support_url : (item ? item.support_url : '')) }}"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2 · {{ core_e(core__('showcase.step_images')) }}</legend>
+      <div class="sc-field">
+        <label for="f-cover">{{ core_e(core__('showcase.cover_label')) }} *</label>
+        <div class="sc-drop" data-sc="drop"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+          <input id="f-cover" type="file" name="cover" accept="image/jpeg,image/png,image/webp">
+          <small class="sc-muted">{{ core_e(core__('showcase.cover_hint', {mb: maxCoverMb})) }}</small><span class="sc-drop__names"></span></div>
+        {% if item and item.cover_path %}<div class="sc-shots"><figure><img src="{{ core_e(asset_url(item.cover_path)) }}" alt=""></figure></div>{% endif %}
+      </div>
+      <div class="sc-field">
+        <label for="f-shots">{{ core_e(core__('showcase.shots_label')) }}</label>
+        <div class="sc-drop" data-sc="drop"><i class="fa-regular fa-images" aria-hidden="true"></i>
+          <input id="f-shots" type="file" name="screenshots[]" accept="image/jpeg,image/png,image/webp" multiple>
+          <small class="sc-muted">{{ core_e(core__('showcase.shots_hint', {max: maxShots, mb: maxCoverMb})) }}</small><span class="sc-drop__names"></span></div>
+      </div>
+      {% if item and item.screenshots|length %}
+        <div class="sc-shots">
+          {% for s in item.screenshots %}<figure><img src="{{ core_e(asset_url(s.path)) }}" alt="">
+            <button class="sc-btn sc-btn--sm sc-btn--danger" type="submit" formaction="{{ core_url('vitrin/' ~ item.slug ~ '/ekran/' ~ s.id ~ '/sil') }}" formnovalidate aria-label="{{ core_e(core__('showcase.delete')) }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></figure>{% endfor %}
+        </div>
+      {% endif %}
+    </fieldset>
+
+    {% if not isEdit %}
+    <fieldset>
+      <legend>3 · {{ core_e(core__('showcase.step_file')) }}</legend>
+      <div class="sc-field"><label for="f-pkg">{{ core_e(core__('showcase.package')) }}</label>
+        <div class="sc-drop" data-sc="drop"><i class="fa-solid fa-file-zipper" aria-hidden="true"></i>
+          <input id="f-pkg" type="file" name="package" accept=".zip,application/zip">
+          <small class="sc-muted">{{ core_e(core__('showcase.package_hint', {mb: maxFileMb})) }}</small><span class="sc-drop__names"></span></div></div>
+      <div class="sc-field"><label for="f-dl">{{ core_e(core__('showcase.download_url')) }}</label><input id="f-dl" class="sc-input" type="url" name="download_url" maxlength="500" placeholder="https://" value="{{ core_e(o.download_url|default('')) }}"><small>{{ core_e(core__('showcase.download_url_hint')) }}</small></div>
+      <div class="sc-row2">
+        <div class="sc-field"><label for="f-ver">{{ core_e(core__('showcase.version')) }} *</label><input id="f-ver" class="sc-input" name="version" maxlength="32" placeholder="1.0.0" value="{{ core_e(o.version|default('1.0.0')) }}"></div>
+        <div class="sc-field"><label for="f-cmin">{{ core_e(core__('showcase.compat')) }}</label>
+          <div class="sc-row2"><input class="sc-input" name="compat_min" maxlength="32" placeholder="min 1.8.0" aria-label="min" value="{{ core_e(o.compat_min|default('')) }}"><input class="sc-input" name="compat_max" maxlength="32" placeholder="max" aria-label="max" value="{{ core_e(o.compat_max|default('')) }}"></div></div>
+      </div>
+      <div class="sc-field"><label for="f-log">{{ core_e(core__('showcase.changelog')) }} *</label><textarea id="f-log" class="sc-textarea" name="changelog" style="min-height:80px">{{ o.changelog|default('İlk sürüm.') }}</textarea></div>
+    </fieldset>
+    {% endif %}
+
+    <fieldset>
+      <legend>{{ isEdit ? '3' : '4' }} · {{ core_e(core__('showcase.step_docs')) }}</legend>
+      <div class="sc-field"><label for="f-desc">{{ core_e(core__('showcase.f_description')) }} * <small>(≥100)</small></label>
+        <textarea id="f-desc" class="sc-textarea" name="description" style="min-height:200px">{{ o.description is defined ? o.description : (item ? item.description : '') }}</textarea><small>{{ core_e(core__('showcase.text_hint')) }}</small></div>
+      <div class="sc-field"><label for="f-docs">{{ core_e(core__('showcase.f_docs')) }} * <small>(≥50)</small></label>
+        <textarea id="f-docs" class="sc-textarea" name="docs" style="min-height:200px">{{ o.docs is defined ? o.docs : (item ? item.docs : '') }}</textarea><small>{{ core_e(core__('showcase.docs_hint')) }}</small></div>
+    </fieldset>
+
+    <fieldset data-sc="price">
+      <legend>{{ isEdit ? '4' : '5' }} · {{ core_e(core__('showcase.step_price')) }}</legend>
+      <div class="sc-row2">
+        <div class="sc-field"><label for="f-price">{{ core_e(core__('showcase.f_price')) }}</label><input id="f-price" class="sc-input" name="price" inputmode="decimal" value="{{ curPrice }}" {{ canSell ? '' : 'disabled' }}>
+          <small>{{ core_e(core__(canSell ? 'showcase.f_price_hint' : 'showcase.f_price_locked')) }}</small>{% if not canSell %}<input type="hidden" name="price" value="0">{% endif %}</div>
+        <div class="sc-field" data-sc-paid hidden><label for="f-cur">{{ core_e(core__('showcase.currency')) }}</label>
+          <select id="f-cur" class="sc-select" name="currency">{% for k, l in {POINTS: core__('showcase.points'), TRY: '₺ TRY', USD: '$ USD', EUR: '€ EUR'} %}<option value="{{ k }}" {{ curCur == k ? 'selected' : '' }}>{{ l }}</option>{% endfor %}</select></div>
+      </div>
+      <div data-sc-paid hidden class="sc-field">
+        <label for="f-mode">{{ core_e(core__('showcase.purchase_mode')) }}</label>
+        <select id="f-mode" class="sc-select" name="purchase_mode">
+          {% if pointsOn %}<option value="points" {{ curMode == 'points' ? 'selected' : '' }}>{{ core_e(core__('showcase.mode_points')) }}</option>{% endif %}
+          {% if manualOn %}<option value="manual" {{ curMode == 'manual' ? 'selected' : '' }}>{{ core_e(core__('showcase.mode_manual')) }}</option>{% endif %}
+          {% if externalOn %}<option value="external" {{ curMode == 'external' ? 'selected' : '' }}>{{ core_e(core__('showcase.mode_external')) }}</option>{% endif %}
+        </select>
+        <small>{{ core_e(core__('showcase.mode_hint')) }}</small>
+      </div>
+      <div data-sc-ext hidden>
+        <div class="sc-field"><label for="f-ext">{{ core_e(core__('showcase.external_url')) }}</label><input id="f-ext" class="sc-input" type="url" name="external_url" placeholder="https://" value="{{ core_e(o.external_url is defined ? o.external_url : (item.external_url|default(''))) }}"></div>
+        <div class="sc-field"><label for="f-note">{{ core_e(core__('showcase.seller_note')) }}</label><textarea id="f-note" class="sc-textarea" name="seller_note" maxlength="500" style="min-height:70px">{{ o.seller_note is defined ? o.seller_note : (item.seller_note|default('')) }}</textarea><small>{{ core_e(core__('showcase.seller_note_hint')) }}</small></div>
+      </div>
+      <div data-sc-gate class="sc-field">
+        <label for="f-gate">{{ core_e(core__('showcase.f_gate')) }}</label>
+        <select id="f-gate" class="sc-select" name="gate">{% for g in ['none', 'login', 'react', 'comment', 'react_or_comment'] %}<option value="{{ g }}" {{ curGate == g ? 'selected' : '' }}>{{ core_e(core__('showcase.gate_opt_' ~ g)) }}</option>{% endfor %}</select>
+        <small>{{ core_e(core__('showcase.f_gate_hint')) }}</small>
+      </div>
+    </fieldset>
+
+    <div class="sc-actions">
+      <button class="sc-btn sc-btn--primary sc-btn--lg" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{ core_e(core__('showcase.save_draft')) }}</button>
+      <a class="sc-btn sc-btn--lg" href="{{ isEdit ? core_url('vitrin/' ~ item.slug) : core_url('vitrin') }}">{{ core_e(core__('showcase.cancel')) }}</a>
+    </div>
+    <p class="sc-muted">{{ core_e(core__('showcase.submit_after_save')) }}</p>
+  </form>
+</main>
+<script src="{{ core_url('vitrin/varlik/betik') }}?v={{ scAssetVer }}"></script>
+{% endblock %}
+

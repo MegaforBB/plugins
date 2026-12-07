@@ -1,0 +1,95 @@
+{% extends "base.html.twig" %}
+{% block head_extra %}<link rel="stylesheet" href="{{ core_url('blog/varlik/stil') }}?v={{ blAssetVer }}">{% endblock %}
+
+{% block content %}
+{% set o = old|default({}) %}
+{% set isEdit = mode == 'edit' %}
+{% set action = isEdit ? core_url('blog/' ~ post.slug ~ '/duzenle') : core_url('blog') %}
+{% set curCat = o.category_id is defined ? o.category_id : (post ? post.category_id : 0) %}
+{% set curStatus = post ? post.status : 'draft' %}
+{% set allowCm = o.title is defined ? (o.allow_comments is defined) : (post ? post.allow_comments : true) %}
+<div class="bl-wrap">
+  <header class="bl-top">
+    <div><h1>{{ core_e(isEdit ? core__('blog.edit_title') : core__('blog.write_title')) }}</h1>{% if isEdit %}<span class="bl-muted">{{ core_e(core__('blog.st_' ~ curStatus)) }}</span>{% endif %}</div>
+    <div class="bl-top__act"><a class="bl-btn" href="{{ core_url('blog/yazilarim') }}">{{ core_e(core__('blog.mine')) }}</a></div>
+  </header>
+
+  {% if post and post.status == 'rejected' and post.reject_note %}<div class="bl-notice" role="alert"><strong>{{ core_e(core__('blog.rejected_note')) }}:</strong> {{ core_e(post.reject_note) }}</div>{% endif %}
+  {% if not canPublish %}<p class="bl-muted">{{ core_e(core__('blog.needs_approval')) }}</p>{% endif %}
+
+  <form method="post" action="{{ action }}" enctype="multipart/form-data" class="bl-form" novalidate>
+    {{ core_csrf_field('blog')|raw }}
+
+    <fieldset>
+      <legend>1 · {{ core_e(core__('blog.f_content')) }}</legend>
+      <div class="bl-field"><label for="f-title">{{ core_e(core__('blog.f_title')) }} *</label>
+        <input id="f-title" class="bl-input" name="title" maxlength="180" required value="{{ core_e(o.title is defined ? o.title : (post ? post.title : '')) }}"></div>
+      <div class="bl-field"><label for="f-body">{{ core_e(core__('blog.f_body')) }} *</label>
+        <textarea id="f-body" class="bl-textarea" name="body" rows="18" data-editor style="min-height:360px">{{ o.body is defined ? o.body : (post ? post.body : '') }}</textarea></div>
+      <div class="bl-field"><label for="f-excerpt">{{ core_e(core__('blog.f_excerpt')) }} <small class="bl-muted" id="ex-n"></small></label>
+        <textarea id="f-excerpt" class="bl-textarea" name="excerpt" maxlength="400" data-bl-count="ex-n" style="min-height:70px">{{ o.excerpt is defined ? o.excerpt : (post ? post.excerpt : '') }}</textarea>
+        <small class="bl-muted">{{ core_e(core__('blog.f_excerpt_hint')) }}</small></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2 · {{ core_e(core__('blog.f_organize')) }}</legend>
+      <div class="bl-row2">
+        <div class="bl-field"><label for="f-cat">{{ core_e(core__('blog.category')) }}</label>
+          <select id="f-cat" class="bl-select" name="category_id"><option value="">—</option>
+            {% for c in categories %}<option value="{{ c.id }}" {{ curCat == c.id ? 'selected' : '' }}>{{ core_e(c.name) }}</option>{% endfor %}
+          </select></div>
+        <div class="bl-field"><label for="f-tags">{{ core_e(core__('blog.f_tags')) }}</label>
+          <input id="f-tags" class="bl-input" name="tags" maxlength="400" value="{{ core_e(o.tags is defined ? o.tags : tagsText) }}" placeholder="{{ core_e(core__('blog.f_tags_ph')) }}"></div>
+      </div>
+      <div class="bl-field"><label for="f-cover">{{ core_e(core__('blog.f_cover')) }}</label>
+        <input id="f-cover" type="file" name="cover" accept="image/jpeg,image/png,image/webp" data-bl-cover="cover-prev">
+        <small class="bl-muted">{{ core_e(core__('blog.f_cover_hint', {mb: maxCoverMb})) }}</small>
+        <img class="bl-cover-prev" id="cover-prev" alt="" {% if post and post.cover_path %}src="{{ core_e(asset_url(post.cover_path)) }}"{% else %}hidden{% endif %}>
+        {% if post and post.cover_path %}<label class="bl-check"><input type="checkbox" name="remove_cover" value="1"> {{ core_e(core__('blog.remove_cover')) }}</label>{% endif %}
+      </div>
+      <div class="bl-field"><label for="f-alt">{{ core_e(core__('blog.f_cover_alt')) }}</label>
+        <input id="f-alt" class="bl-input" name="cover_alt" maxlength="160" value="{{ core_e(o.cover_alt is defined ? o.cover_alt : (post ? post.cover_alt : '')) }}"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3 · {{ core_e(core__('blog.f_publish')) }}</legend>
+      <label class="bl-check"><input type="checkbox" name="allow_comments" value="1" {{ allowCm ? 'checked' : '' }}> {{ core_e(core__('blog.f_allow_comments')) }}</label>
+      {% if canPublish %}
+        <div class="bl-field"><label for="f-when">{{ core_e(core__('blog.f_schedule')) }}</label>
+          <input id="f-when" class="bl-input" type="datetime-local" name="publish_at" style="max-width:260px" value="{{ o.publish_at is defined ? o.publish_at : (post and post.published_at and post.status == 'published' ? post.published_at|date('Y-m-d\\TH:i') : '') }}">
+          <small class="bl-muted">{{ core_e(core__('blog.f_schedule_hint')) }}</small></div>
+      {% endif %}
+      {% if isBlogStaff %}
+        <div class="bl-row2">
+          <label class="bl-check"><input type="checkbox" name="is_featured" value="1" {{ (o.is_featured is defined or (post and post.is_featured and o.title is not defined)) ? 'checked' : '' }}> {{ core_e(core__('blog.f_featured')) }}</label>
+          <label class="bl-check"><input type="checkbox" name="is_pinned" value="1" {{ (o.is_pinned is defined or (post and post.is_pinned and o.title is not defined)) ? 'checked' : '' }}> {{ core_e(core__('blog.f_pinned')) }}</label>
+        </div>
+      {% endif %}
+      <details class="bl-more">
+        <summary>{{ core_e(core__('blog.f_seo')) }}</summary>
+        <div class="bl-field"><label for="f-st">{{ core_e(core__('blog.f_seo_title')) }} <small class="bl-muted" id="st-n"></small></label>
+          <input id="f-st" class="bl-input" name="seo_title" maxlength="160" data-bl-count="st-n" value="{{ core_e(o.seo_title is defined ? o.seo_title : (post ? post.seo_title : '')) }}"></div>
+        <div class="bl-field"><label for="f-sd">{{ core_e(core__('blog.f_seo_desc')) }} <small class="bl-muted" id="sd-n"></small></label>
+          <textarea id="f-sd" class="bl-textarea" name="seo_desc" maxlength="300" data-bl-count="sd-n" style="min-height:70px">{{ o.seo_desc is defined ? o.seo_desc : (post ? post.seo_desc : '') }}</textarea></div>
+        <label class="bl-check"><input type="checkbox" name="noindex" value="1" {{ (o.noindex is defined or (post and post.noindex and o.title is not defined)) ? 'checked' : '' }}> {{ core_e(core__('blog.f_noindex')) }}</label>
+      </details>
+    </fieldset>
+
+    <div class="bl-bar">
+      <button class="bl-btn" type="submit" name="action" value="draft">{{ core_e(core__('blog.save_draft')) }}</button>
+      {% if isEdit and curStatus == 'published' %}
+        <button class="bl-btn bl-btn--primary" type="submit" name="action" value="update">{{ core_e(core__('blog.update')) }}</button>
+      {% else %}
+        <button class="bl-btn bl-btn--primary" type="submit" name="action" value="publish">{{ core_e(canPublish ? core__('blog.publish') : core__('blog.submit_review')) }}</button>
+      {% endif %}
+      <span class="bl-sp"></span>
+      {% if isEdit %}<a class="bl-btn" href="{{ core_url('blog/' ~ post.slug) }}" target="_blank" rel="noopener">{{ core_e(core__('blog.preview_btn')) }}</a>{% endif %}
+    </div>
+  </form>
+  {% if isEdit %}
+    <form method="post" action="{{ core_url('blog/' ~ post.slug ~ '/sil') }}" data-confirm="{{ core_e(core__('blog.confirm_delete')) }}">{{ core_csrf_field('blog')|raw }}
+      <button class="bl-btn bl-btn--danger bl-btn--sm" type="submit">{{ core_e(core__('blog.delete')) }}</button></form>
+  {% endif %}
+</div>
+{% include '@Blog/frontend/partials/js.html.twig' %}
+{% endblock %}

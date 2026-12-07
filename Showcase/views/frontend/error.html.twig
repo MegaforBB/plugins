@@ -1,0 +1,9 @@
+{% extends "base.html.twig" %}
+{% block head_extra %}<link rel="stylesheet" href="{{ core_url('vitrin/varlik/stil') }}?v={{ scAssetVer }}"><script>document.documentElement.classList.add('sc-js')</script>{% endblock %}
+
+{% block content %}
+<main class="sc-wrap">
+  <div class="sc-empty" role="alert"><strong>{{ core_e(msg) }}</strong><a href="{{ core_url('vitrin') }}">{{ core_e(core__('showcase.back_to_list')) }}</a></div>
+</main>
+<script src="{{ core_url('vitrin/varlik/betik') }}?v={{ scAssetVer }}"></script>
+{% endblock %}

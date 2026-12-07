@@ -1,0 +1,8 @@
+<div class="mb-3 d-flex flex-wrap gap-2 align-items-center">
+  {% for t, u in {dashboard: '', posts: '/posts', categories: '/categories', tags: '/tags', comments: '/comments', settings: '/settings'} %}
+    <a class="btn {{ tab == t ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ core_url(adminPath ~ '/blog' ~ u) }}">{{ core_e(core__('blog.admin_tab_' ~ t)) }}</a>
+  {% endfor %}
+  <span class="flex-grow-1"></span>
+  <a class="btn btn-success" href="{{ core_url('blog/yaz') }}" target="_blank" rel="noopener">{{ core_e(core__('blog.write_btn')) }}</a>
+  <a class="btn btn-outline-secondary" href="{{ core_url('blog') }}" target="_blank" rel="noopener">{{ core_e(core__('blog.view_site')) }}</a>
+</div>

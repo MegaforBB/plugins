@@ -1,0 +1,30 @@
+{# widgets: WidgetService::build(). Çekirdek yan panelleriyle aynı blok dili; ikon yok. #}
+{% for w in widgets %}
+  <section class="sc-block" aria-labelledby="scw-{{ w.key }}">
+    <h2 class="sc-bh" id="scw-{{ w.key }}">{{ core_e(core__('showcase.w_' ~ w.key)) }}</h2>
+    {% if w.cats is defined %}
+      {% for c in w.cats %}<a class="sc-wc" href="{{ core_url('vitrin') }}?type={{ c.type ?: 'plugin' }}&amp;category={{ c.slug }}"><span>{{ core_e(c.name) }}</span><span>{{ c.cnt }}</span></a>{% endfor %}
+    {% elseif w.stats is defined %}
+      <dl class="sc-wk">
+        <div><dt>{{ core_e(core__('showcase.w_stat_items')) }}</dt><dd>{{ w.stats.items|number_format(0, ',', '.') }}</dd></div>
+        <div><dt>{{ core_e(core__('showcase.w_stat_downloads')) }}</dt><dd>{{ w.stats.downloads|number_format(0, ',', '.') }}</dd></div>
+        <div><dt>{{ core_e(core__('showcase.tab_plugin')) }}</dt><dd>{{ w.stats.plugins }}</dd></div>
+        <div><dt>{{ core_e(core__('showcase.tab_theme')) }}</dt><dd>{{ w.stats.themes }}</dd></div>
+      </dl>
+    {% elseif w.key in ['top_themes', 'top_plugins', 'top_rated'] %}
+      <ol class="sc-wl">
+        {% for it in w.items %}
+          <li><span class="sc-rank">{{ loop.index }}</span><span><b><a href="{{ core_url('vitrin/' ~ it.slug) }}">{{ core_e(it.title) }}</a></b>
+            <small>{% if w.key == 'top_rated' %}{{ it.rating|number_format(1, ',', '.') }} ({{ it.review_count }}){% else %}{{ it.download_count|number_format(0, ',', '.') }} {{ core_e(core__('showcase.downloads_l')) }}{% endif %}</small></span></li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      {% for it in w.items %}
+        <div class="sc-wi">
+          {% include '@Showcase/frontend/partials/cover.html.twig' with { item: it, size: 'xs' } %}
+          <span><b><a href="{{ core_url('vitrin/' ~ it.slug) }}">{{ core_e(it.title) }}</a></b><small>{{ core_e(core__('showcase.type_' ~ it.type)) }}{% if it.price_cents > 0 %} · {{ core_e(it.priceLabel) }}{% endif %}</small></span>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </section>
+{% endfor %}

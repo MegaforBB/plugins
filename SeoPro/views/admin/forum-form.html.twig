@@ -1,0 +1,36 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@SeoPro/admin/_nav.html.twig' with { tab: 'forums' } %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h3 class="mb-0">{{ core_e(t.name) }} <span class="seo-badge">{{ core_e(core__('seopro.kind_' ~ t.type)) }}</span></h3>
+      {% if t.url %}<a class="small text-muted" href="{{ t.url }}" target="_blank" rel="noopener">{{ t.url }}</a>{% endif %}
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ core_url(adminPath ~ '/seo/forums') }}">← {{ core_e(core__('seopro.back')) }}</a>
+  </div>
+
+  {% if coreIndexing is not null and coreIndexing == 0 %}<div class="alert alert-warning">{{ core_e(core__('seopro.core_indexing_off')) }}</div>{% endif %}
+  <div class="seo-serp mb-3" data-serp data-max-px="{{ 580 }}" data-desc-max="160" data-title-input="#f_title_tpl" data-desc-input="#f_meta_desc">
+    <div class="u">{{ t.url ?: '—' }}</div>
+    <div class="t" data-serp-title data-empty="{{ t.name|e('html_attr') }}"></div>
+    <div class="d" data-serp-desc data-empty="{{ core__('seopro.serp_empty_desc')|e('html_attr') }}"></div>
+    <div class="seo-meter" data-serp-meter><i></i></div><small class="text-muted" data-serp-info></small>
+  </div>
+  {% if sample %}<div class="small text-muted mb-3">{{ core_e(core__('seopro.sample_topic')) }}: <a href="{{ core_url('topic/' ~ sample.id) }}" target="_blank">{{ core_e(sample.title) }}</a></div>{% endif %}
+
+  <form method="post" action="{{ core_url(adminPath ~ '/seo/forums/' ~ t.type ~ '/' ~ t.id) }}" class="card shadow-sm"><div class="card-body">
+    {{ core_csrf_field('seopro_admin')|raw }}
+    <div class="d-flex flex-wrap gap-4 mb-3">
+      <label class="form-check"><input class="form-check-input" type="checkbox" name="is_enabled" {{ row.is_enabled is null or row.is_enabled ? 'checked' : '' }}><span class="form-check-label">{{ core_e(core__('seopro.f_is_enabled')) }}</span></label>
+      <label class="form-check"><input class="form-check-input" type="checkbox" name="inherit_children" {{ row.inherit_children is null or row.inherit_children ? 'checked' : '' }}><span class="form-check-label">{{ core_e(core__('seopro.f_inherit_children')) }}</span></label>
+    </div>
+    {% include '@SeoPro/admin/_fields.html.twig' %}
+    <div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit">{{ core_e(core__('seopro.save')) }}</button></div>
+  </div></form>
+
+  <form method="post" action="{{ core_url(adminPath ~ '/seo/forums/' ~ t.type ~ '/' ~ t.id ~ '/reset') }}" class="mt-3" data-confirm="{{ core__('seopro.reset_confirm')|e('html_attr') }}">
+    {{ core_csrf_field('seopro_admin')|raw }}<button class="btn btn-outline-danger btn-sm" type="submit">{{ core_e(core__('seopro.reset_all')) }}</button>
+  </form>
+</div>
+{% endblock %}

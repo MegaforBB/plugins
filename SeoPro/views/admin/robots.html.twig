@@ -1,0 +1,29 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@SeoPro/admin/_nav.html.twig' with { tab: 'robots' } %}
+  {% if physical %}<div class="alert alert-danger">{{ core_e(core__('seopro.physical_robots')) }}</div>{% endif %}
+  {% for w in warnings %}<div class="alert alert-warning mb-2">{{ core_e(core__('seopro.rwarn_' ~ w)) }}</div>{% endfor %}
+  <div class="row g-3">
+    <div class="col-lg-6"><form method="post" action="{{ core_url(adminPath ~ '/seo/robots') }}" class="card shadow-sm"><div class="card-body d-grid gap-3">
+      {{ core_csrf_field('seopro_admin')|raw }}
+      <div><label class="form-label">{{ core_e(core__('seopro.robots_mode')) }}</label>
+        <select class="form-select" name="mode"><option value="auto">{{ core_e(core__('seopro.robots_auto')) }}</option><option value="custom" {{ s['seopro.robots_txt_mode']|default('auto') == 'custom' ? 'selected' : '' }}>{{ core_e(core__('seopro.robots_custom')) }}</option></select></div>
+      <div><label class="form-label">{{ core_e(core__('seopro.robots_custom_text')) }}</label><textarea class="form-control font-monospace" name="custom" rows="10" spellcheck="false">{{ s['seopro.robots_txt_custom']|default('') }}</textarea></div>
+      <label class="form-check"><input class="form-check-input" type="checkbox" name="block_ai" {{ s['seopro.robots_block_ai']|default('0') == '1' ? 'checked' : '' }}><span class="form-check-label">{{ core_e(core__('seopro.robots_block_ai')) }} <small class="text-muted">({{ aiBots|join(', ') }})</small></span></label>
+      <div class="row g-2"><div class="col-6"><label class="form-label">Crawl-delay (Bing/Yandex)</label><input class="form-control" type="number" min="0" max="60" name="crawl_delay" value="{{ s['seopro.robots_crawl_delay']|default(0) }}"></div>
+        <div class="col-6"><label class="form-label">{{ core_e(core__('seopro.set_confirm_noindex', {text: confirmText})) }}</label><input class="form-control" name="confirm_text" autocomplete="off"></div></div>
+      <div><button class="btn btn-primary" type="submit" {{ canManage ? '' : 'disabled' }}>{{ core_e(core__('seopro.save')) }}</button></div>
+    </div></form></div>
+    <div class="col-lg-6">
+      <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">{{ core_e(core__('seopro.robots_preview')) }}</div><div class="card-body"><div class="seo-pre">{{ preview }}</div></div></div>
+      <form method="get" class="card shadow-sm"><div class="card-body d-flex flex-wrap gap-2 align-items-end">
+        <div><label class="form-label mb-0">{{ core_e(core__('seopro.robots_test_path')) }}</label><input class="form-control form-control-sm" name="test_path" value="{{ test.path|default('/') }}"></div>
+        <div><label class="form-label mb-0">User-agent</label><input class="form-control form-control-sm" name="test_ua" value="{{ test.ua|default('Googlebot') }}"></div>
+        <button class="btn btn-sm btn-outline-primary">{{ core_e(core__('seopro.robots_test')) }}</button>
+        {% if test %}<div class="w-100 mt-2 alert {{ test.allowed ? 'alert-success' : 'alert-danger' }} mb-0">{{ test.allowed ? '✓ ' ~ core__('seopro.robots_allowed') : '✗ ' ~ core__('seopro.robots_blocked') }}{% if test.rule %} — <code>{{ test.rule }}</code>{% endif %}</div>{% endif %}
+      </div></form>
+    </div>
+  </div>
+</div>
+{% endblock %}

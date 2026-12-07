@@ -1,0 +1,23 @@
+{# item, size: row|xs|tile|hero. Gerçek kapak varsa o; yoksa düz renk + monogram (gradyan/baloncuk yok; tür şeridi + etiket). #}
+{% set cls = {row: 'sc-cv sc-cv--s', xs: 'sc-cv sc-cv--xs', tile: 'sc-cv sc-cv--tile', hero: 'sc-cv sc-cv--hero'}[size|default('row')] %}
+{% if item.cover_path %}
+  <span class="{{ cls }}" aria-hidden="true"><img src="{{ core_e(asset_url(item.cover_path)) }}" alt="" loading="lazy"></span>
+{% else %}
+  {% set clean = item.title|replace({'(arşiv)': '', '(arsiv)': ''})|trim %}
+  {% set words = clean|split(' ') %}
+  {% set mono = (words[0]|slice(0, 1) ~ (words|length > 1 ? words[1]|slice(0, 1) : ''))|upper %}
+  {% set one = mono|length == 1 %}
+  {% set H = size|default('row') == 'tile' ? 480 : 400 %}
+  {% set dy = H - 400 %}
+  {% set bg = {plugin: '#1B5E6B', theme: '#7A3B69', core: '#8A4B0F'}[item.type]|default('#1B5E6B') %}
+  <span class="{{ cls }}" aria-hidden="true">
+    <svg viewBox="0 0 640 {{ H }}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMid slice" focusable="false">
+      <rect width="640" height="{{ H }}" fill="{{ bg }}"/>
+      {% if item.type == 'theme' %}<rect x="0" y="{{ H - 16 }}" width="640" height="16" fill="#F2C94C"/>
+      {% elseif item.type == 'core' %}<rect x="0" y="0" width="640" height="16" fill="#F2C94C"/>
+      {% else %}<rect x="0" y="0" width="16" height="{{ H }}" fill="#F2C94C"/>{% endif %}
+      <text x="48" y="{{ (one ? 288 : 252) + dy // 2 }}" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="{{ one ? 240 : 168 }}" font-weight="700" fill="#fff" letter-spacing="-4">{{ mono }}</text>
+      <text x="48" y="{{ 352 + dy // 2 }}" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="22" font-weight="700" fill="#fff" letter-spacing="3">{{ core__('showcase.cv_' ~ item.type) }}</text>
+    </svg>
+  </span>
+{% endif %}

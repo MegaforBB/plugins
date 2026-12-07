@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{% block content %}
+{% set profileUser = profileUser ?? null %}
+{% if not profileUser %}<div class="ips-profile-page"><div class="ips-profile-empty"><p>{{ core_e(lang('error.not_found')) }}</p></div></div>
+{% else %}
+{% set baseUrl = core_url('member/' ~ member_url_path(profileUser)) %}
+{% set items = items ?? [] %}
+{% set userStats = userStats ?? {} %}
+{% set isOwnProfile = user and profileUser and user.id is defined and profileUser.id is defined and user.id == profileUser.id %}
+{% set avatarUrl = profileUser.avatar_path is not empty ? asset_url(profileUser.avatar_path) : avatar_fallback_url(profileUser.username ?? null) %}
+<div class="ips-profile-page">
+{% include 'partials/profile_breadcrumb.html.twig' with { crumbs: [{ label: profileUser.username, href: baseUrl }, { label: core__('blog.nav_label') }] } %}
+<div class="ips-profile-wrap">
+  {% include 'partials/profile_shell.html.twig' with { profileUser: profileUser, isOwnProfile: isOwnProfile, coverUrl: null, avatarUrl: avatarUrl, rewardLevel: null, userStats: userStats, activeTab: 'activity', compact: true, reputationEnabled: reputationEnabled ?? true } %}
+  <div class="ips-profile-layout">
+    <div class="ips-profile-layout__main">
+      {% include 'partials/profile_activity_subnav.html.twig' with { profileUser: profileUser, activityFilter: 'blog' } %}
+      <div class="ips-profile-panel__body">
+        {% if items is empty %}<p class="ips-profile-empty-text">{{ core__('blog.empty_user') }}</p>
+        {% else %}<ul class="ips-profile-feed">{% for i in items %}<li class="ips-profile-feed__item"><div class="ips-profile-feed__meta"><span>{{ core_e(i.created_at ?? '') }}</span><span>{{ core_e(i.status ?? '') }}</span><span><i class="fa-solid fa-eye"></i> {{ i.vote_count ?? 0 }}</span></div><a href="{{ i.url ?? core_url('blog/' ~ (i.slug ?? i.id)) }}" class="ips-profile-feed__title">{{ core_e(i.title ?? '') }}</a></li>{% endfor %}</ul>{% endif %}
+      </div>
+    </div>
+    <aside class="ips-profile-layout__side">
+      {% include 'partials/profile_sidebar_card.html.twig' with { profileUser: profileUser, userStats: userStats, rewardLevel: rewardLevel ?? null, isOwnProfile: isOwnProfile ?? false, reputationEnabled: reputationEnabled ?? true } %}
+    </aside>
+  </div>
+</div></div>
+{% endif %}
+{% endblock %}

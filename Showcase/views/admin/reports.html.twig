@@ -1,0 +1,16 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@Showcase/admin/_nav.html.twig' with { tab: 'reports' } %}
+  <div class="card shadow-sm"><div class="table-responsive"><table class="table table-vcenter mb-0">
+    <thead><tr><th>{{ core_e(core__('showcase.f_title')) }}</th><th>{{ core_e(core__('showcase.report_reason')) }}</th><th>{{ core_e(core__('showcase.report_note')) }}</th><th>{{ core_e(core__('showcase.reporter')) }}</th><th></th></tr></thead>
+    <tbody>
+    {% for r in reports %}
+      <tr><td><a href="{{ core_url('vitrin/' ~ r.slug) }}" target="_blank">{{ core_e(r.title) }}</a></td><td>{{ core_e(core__('showcase.reason_' ~ r.reason)) }}</td><td>{{ core_e(r.note|default('')) }}</td><td>{{ core_e(r.username|default('-')) }}</td>
+        <td><form method="post" action="{{ core_url(adminPath ~ '/vitrin/reports/' ~ r.id ~ '/resolve') }}" class="d-flex gap-1">{{ core_csrf_field('showcase_admin')|raw }}
+          <button class="btn btn-sm btn-outline-secondary" name="action" value="dismiss">{{ core_e(core__('showcase.report_dismiss')) }}</button>
+          <button class="btn btn-sm btn-outline-danger" name="action" value="hide">{{ core_e(core__('showcase.report_hide')) }}</button></form></td></tr>
+    {% else %}<tr><td colspan="5" class="text-center text-muted py-4">—</td></tr>{% endfor %}
+    </tbody></table></div></div>
+</div>
+{% endblock %}

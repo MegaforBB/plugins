@@ -1,0 +1,34 @@
+{% extends "base.html.twig" %}
+{% block head_extra %}<link rel="stylesheet" href="{{ core_url('blog/varlik/stil') }}?v={{ blAssetVer }}">{% endblock %}
+
+{% block content %}
+<div class="bl-wrap">
+  <header class="bl-top">
+    <div><h1>{{ core_e(core__('blog.mine_title')) }}</h1><span class="bl-muted">{{ core_e(core__('blog.mine_desc')) }}</span></div>
+    <div class="bl-top__act">
+      <a class="bl-btn" href="{{ core_url('blog') }}">{{ core_e(blogTitle) }}</a>
+      {% if canWrite %}<a class="bl-btn bl-btn--primary" href="{{ core_url('blog/yaz') }}">{{ core_e(core__('blog.write_btn')) }}</a>{% endif %}
+    </div>
+  </header>
+  {% if posts|length %}
+    <div style="overflow-x:auto"><table class="bl-table">
+      <thead><tr><th>{{ core_e(core__('blog.f_title')) }}</th><th>{{ core_e(core__('blog.category')) }}</th><th>{{ core_e(core__('blog.status')) }}</th><th class="n">{{ core_e(core__('blog.views_l')) }}</th><th class="n">{{ core_e(core__('blog.comments')) }}</th><th></th></tr></thead>
+      <tbody>
+      {% for p in posts %}
+        <tr>
+          <td><a href="{{ core_url('blog/' ~ p.slug) }}">{{ core_e(p.title) }}</a></td>
+          <td>{{ core_e(p.category.name|default('—')) }}</td>
+          <td><span class="bl-st bl-st--{{ p.status }}">{% if p.is_scheduled %}{{ core_e(core__('blog.st_scheduled_short')) }}{% else %}{{ core_e(core__('blog.st_' ~ p.status)) }}{% endif %}</span>
+            {% if p.status == 'rejected' and p.reject_note %}<br><small class="bl-muted">{{ core_e(p.reject_note) }}</small>{% endif %}</td>
+          <td class="n bl-num">{{ p.view_count }}</td><td class="n bl-num">{{ p.comment_count }}</td>
+          <td class="bl-actions">
+            <a class="bl-btn bl-btn--sm" href="{{ core_url('blog/' ~ p.slug ~ '/duzenle') }}">{{ core_e(core__('blog.edit')) }}</a>
+            {% if p.status == 'draft' %}<form method="post" action="{{ core_url('blog/' ~ p.slug ~ '/gonder') }}">{{ core_csrf_field('blog')|raw }}<button class="bl-btn bl-btn--primary bl-btn--sm" type="submit">{{ core_e(canPublish ? core__('blog.publish') : core__('blog.submit_review')) }}</button></form>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody></table></div>
+  {% else %}<div class="bl-empty">{{ core_e(core__('blog.mine_empty')) }}</div>{% endif %}
+</div>
+{% include '@Blog/frontend/partials/js.html.twig' %}
+{% endblock %}

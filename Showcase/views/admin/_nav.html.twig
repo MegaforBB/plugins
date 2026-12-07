@@ -1,0 +1,5 @@
+<div class="mb-3 d-flex flex-wrap gap-2">
+  {% for t, u in {items: '', categories: '/categories', settings: '/settings', orders: '/orders', reports: '/reports'} %}
+    <a class="btn {{ tab == t ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ core_url(adminPath ~ '/vitrin' ~ u) }}">{{ core_e(core__('showcase.admin_tab_' ~ t)) }}</a>
+  {% endfor %}
+</div>

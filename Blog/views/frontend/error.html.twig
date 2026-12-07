@@ -1,0 +1,8 @@
+{% extends "base.html.twig" %}
+{% block head_extra %}<link rel="stylesheet" href="{{ core_url('blog/varlik/stil') }}?v={{ blAssetVer }}">{% endblock %}
+
+{% block content %}
+<div class="bl-wrap">
+  <div class="bl-empty" role="alert"><strong>{{ core_e(msg) }}</strong><br><br><a class="bl-btn" href="{{ core_url('blog') }}">{{ core_e(core__('blog.back')) }}</a></div>
+</div>
+{% endblock %}

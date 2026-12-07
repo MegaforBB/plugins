@@ -1,0 +1,107 @@
+{% extends "base.html.twig" %}
+{% macro num(s, nums, k, col) %}
+  <div class="col-md-{{ col|default(3) }}"><label class="form-label">{{ core_e(core__('blog.set_' ~ k)) }}</label><input class="form-control" type="number" min="{{ nums[k][0] }}" max="{{ nums[k][1] }}" name="{{ k }}" value="{{ s[k]|default(nums[k][0]) }}"></div>
+{% endmacro %}
+{% macro chk(s, bd, k) %}
+  <label class="form-check"><input class="form-check-input" type="checkbox" name="{{ k }}" {{ s[k]|default(bd[k] is defined and not bd[k] ? '0' : '1') == '1' ? 'checked' : '' }}><span class="form-check-label">{{ core_e(core__('blog.set_' ~ k)) }}</span></label>
+{% endmacro %}
+{% import _self as f %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@Blog/admin/_nav.html.twig' with { tab: 'settings' } %}
+  <div class="card shadow-sm"><div class="card-body">
+    <form method="post" action="{{ core_url(adminPath ~ '/blog/settings') }}" class="d-grid gap-3" style="max-width:760px">
+      {{ core_csrf_field('blog_admin')|raw }}
+
+      <h4 class="mb-0">{{ core_e(core__('blog.set_general')) }}</h4>
+      <div class="p-3 border rounded">{{ f.chk(s, bd, 'module_enabled') }}</div>
+      <div class="row g-2">
+        <div class="col-md-6"><label class="form-label">{{ core_e(core__('blog.set_blog_title')) }}</label><input class="form-control" name="blog_title" maxlength="80" value="{{ core_e(s.blog_title|default('')) }}" placeholder="{{ core_e(core__('blog.nav_label')) }}"></div>
+        <div class="col-md-6"><label class="form-label">{{ core_e(core__('blog.set_blog_desc')) }}</label><input class="form-control" name="blog_desc" maxlength="300" value="{{ core_e(s.blog_desc|default('')) }}"></div>
+      </div>
+
+      <h4 class="mb-0">{{ core_e(core__('blog.set_display')) }}</h4>
+      <div class="row g-2">
+        <div class="col-md-3"><label class="form-label">{{ core_e(core__('blog.set_layout')) }}</label>
+          <select class="form-select" name="layout">{% for v in ['list', 'grid'] %}<option value="{{ v }}" {{ s.layout|default('list') == v ? 'selected' : '' }}>{{ core_e(core__('blog.layout_' ~ v)) }}</option>{% endfor %}</select></div>
+        {{ f.num(s, nums, 'per_page') }}{{ f.num(s, nums, 'excerpt_len') }}{{ f.num(s, nums, 'related_count') }}
+      </div>
+      <div class="row g-1">{% for k in ['show_hero', 'show_author', 'show_date', 'show_reading', 'show_views', 'show_share', 'show_toc'] %}<div class="col-md-4">{{ f.chk(s, bd, k) }}</div>{% endfor %}</div>
+      <div class="row g-2">{{ f.num(s, nums, 'toc_min') }}{{ f.num(s, nums, 'words_per_min') }}</div>
+
+      <h4 class="mb-0">{{ core_e(core__('blog.set_writing')) }}</h4>
+      <div class="row g-1">{% for k in ['slug_follow_title', 'reapprove_edits'] %}<div class="col-md-6">{{ f.chk(s, bd, k) }}</div>{% endfor %}</div>
+      <div class="row g-2">{{ f.num(s, nums, 'min_body') }}{{ f.num(s, nums, 'max_cover_mb') }}{{ f.num(s, nums, 'posts_per_day') }}</div>
+      <div class="alert alert-info mb-0">{{ core_e(core__('blog.set_perm_note')) }}</div>
+
+      <h4 class="mb-0">{{ core_e(core__('blog.set_comments')) }}</h4>
+      <div class="row g-1">{% for k in ['comments_enabled', 'likes_enabled'] %}<div class="col-md-6">{{ f.chk(s, bd, k) }}</div>{% endfor %}</div>
+      <div class="row g-2">
+        <div class="col-md-4"><label class="form-label">{{ core_e(core__('blog.set_comment_approval')) }}</label>
+          <select class="form-select" name="comment_approval">{% for v in ['none', 'first', 'all'] %}<option value="{{ v }}" {{ s.comment_approval|default('first') == v ? 'selected' : '' }}>{{ core_e(core__('blog.ca_' ~ v)) }}</option>{% endfor %}</select></div>
+        <div class="col-md-4"><label class="form-label">{{ core_e(core__('blog.set_comment_order')) }}</label>
+          <select class="form-select" name="comment_order">{% for v in ['asc', 'desc'] %}<option value="{{ v }}" {{ s.comment_order|default('asc') == v ? 'selected' : '' }}>{{ core_e(core__('blog.co_' ~ v)) }}</option>{% endfor %}</select></div>
+      </div>
+      <div class="row g-2">{{ f.num(s, nums, 'comment_min_len') }}{{ f.num(s, nums, 'comment_max_len') }}{{ f.num(s, nums, 'comments_per_min') }}</div>
+
+      <h4 class="mb-0">RSS</h4>
+      <div class="row g-1">{% for k in ['rss_enabled', 'rss_full'] %}<div class="col-md-6">{{ f.chk(s, bd, k) }}</div>{% endfor %}</div>
+      <div class="row g-2">{{ f.num(s, nums, 'rss_items') }}</div>
+
+      <h4 class="mb-0">{{ core_e(core__('blog.set_widgets')) }}</h4>
+      <p class="text-muted mb-0">{{ core_e(core__('blog.set_widgets_hint')) }}</p>
+      <table class="table table-sm align-middle" id="bl-wsort"><thead><tr><th style="width:110px">{{ core_e(core__('blog.set_w_order')) }}</th><th>{{ core_e(core__('blog.set_w_widget')) }}</th><th>{{ core_e(core__('blog.set_w_on')) }}</th><th>{{ core_e(core__('blog.set_w_n')) }}</th></tr></thead><tbody>
+        {% for k, c in wcfg|sort((a, b) => a.order <=> b.order) %}
+        <tr draggable="true">
+          <td class="text-nowrap">
+            <span class="text-muted" style="cursor:grab" aria-hidden="true">&#9776;</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-move="-1" aria-label="{{ core_e(core__('blog.set_w_up')) }}">&#9650;</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-move="1" aria-label="{{ core_e(core__('blog.set_w_down')) }}">&#9660;</button>
+            <input type="hidden" name="w_{{ k }}_o" value="{{ c.order }}">
+          </td>
+          <td>{{ core_e(core__('blog.w_' ~ k)) }}</td>
+          <td><input class="form-check-input" type="checkbox" name="w_{{ k }}_on" {{ c.on ? 'checked' : '' }}></td>
+          <td><input class="form-control form-control-sm" type="number" min="0" max="30" name="w_{{ k }}_n" value="{{ c.n }}" style="width:80px" {{ k in ['search', 'categories'] ? 'disabled' : '' }}></td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+      <script>
+      (function () {
+        var tb = document.querySelector('#bl-wsort tbody');
+        if (!tb) { return; }
+        var drag = null;
+        function renum() { Array.prototype.forEach.call(tb.rows, function (r, i) { r.querySelector('input[type=hidden]').value = (i + 1) * 10; }); }
+        tb.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-move]');
+          if (!b) { return; }
+          var row = b.closest('tr'), d = parseInt(b.dataset.move, 10);
+          if (d < 0 && row.previousElementSibling) { tb.insertBefore(row, row.previousElementSibling); }
+          if (d > 0 && row.nextElementSibling) { tb.insertBefore(row.nextElementSibling, row); }
+          renum();
+        });
+        tb.addEventListener('dragstart', function (e) { drag = e.target.closest('tr'); if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); } });
+        tb.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          var over = e.target.closest('tr');
+          if (!drag || !over || over === drag) { return; }
+          var after = e.clientY > over.getBoundingClientRect().top + over.offsetHeight / 2;
+          tb.insertBefore(drag, after ? over.nextElementSibling : over);
+        });
+        tb.addEventListener('drop', function (e) { e.preventDefault(); renum(); });
+        tb.addEventListener('dragend', function () { drag = null; renum(); });
+        renum();
+      })();
+      </script>
+      <div><button class="btn btn-primary" type="submit">{{ core_e(core__('blog.save')) }}</button></div>
+    </form>
+  </div></div>
+
+  <div class="card shadow-sm mt-3"><div class="card-header fw-semibold">{{ core_e(core__('blog.tools')) }}</div>
+    <div class="card-body d-flex flex-wrap gap-3">
+      <form method="post" action="{{ core_url(adminPath ~ '/blog/tools') }}">{{ core_csrf_field('blog_admin')|raw }}<input type="hidden" name="do" value="recount"><button class="btn btn-outline-primary">{{ core_e(core__('blog.tool_recount')) }}</button></form>
+      <form method="post" action="{{ core_url(adminPath ~ '/blog/tools') }}" class="d-flex gap-2" data-confirm="{{ core__('blog.confirm_purge')|e('html_attr') }}">{{ core_csrf_field('blog_admin')|raw }}<input type="hidden" name="do" value="purge_trash"><input class="form-control" type="number" name="days" min="0" max="365" value="30" style="width:90px"><button class="btn btn-outline-danger">{{ core_e(core__('blog.tool_purge_trash')) }}</button></form>
+      <form method="post" action="{{ core_url(adminPath ~ '/blog/tools') }}" data-confirm="{{ core__('blog.confirm_purge')|e('html_attr') }}">{{ core_csrf_field('blog_admin')|raw }}<input type="hidden" name="do" value="purge_spam"><button class="btn btn-outline-danger">{{ core_e(core__('blog.tool_purge_spam')) }}</button></form>
+    </div>
+  </div>
+</div>
+{% endblock %}

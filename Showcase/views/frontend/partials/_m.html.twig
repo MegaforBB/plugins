@@ -1,0 +1,1 @@
+{% macro compat(min, max) %}{% set max = max == '…' ? '' : max %}{% set min = min == '…' ? '' : min %}{% if min and max %}{{ min }}–{{ max }}{% elseif min %}{{ min }}+{% elseif max %}≤ {{ max }}{% else %}—{% endif %}{% endmacro %}

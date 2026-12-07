@@ -1,0 +1,57 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@Showcase/admin/_nav.html.twig' with { tab: 'items' } %}
+
+  {% if pendingVersions|length %}
+    <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">{{ core_e(core__('showcase.admin_pending_versions')) }} ({{ pendingVersions|length }})</div>
+      <div class="table-responsive"><table class="table table-vcenter mb-0">
+        <thead><tr><th>{{ core_e(core__('showcase.f_title')) }}</th><th>{{ core_e(core__('showcase.version')) }}</th><th>{{ core_e(core__('showcase.size')) }}</th><th>SHA-256</th><th></th></tr></thead>
+        <tbody>
+        {% for v in pendingVersions %}
+          <tr><td><a href="{{ core_url('vitrin/' ~ v.item.slug) }}" target="_blank">{{ core_e(v.item.title) }}</a></td><td>{{ core_e(v.version) }}</td>
+            <td>{{ (v.file_size / 1048576)|number_format(2, ',', '.') }} MB</td><td><code>{{ core_e(v.file_sha256|slice(0, 16)) }}…</code></td>
+            <td><form method="post" action="{{ core_url(adminPath ~ '/vitrin/versions/' ~ v.id ~ '/decide') }}" class="d-flex gap-1">{{ core_csrf_field('showcase_admin')|raw }}
+              <a class="btn btn-sm btn-outline-secondary" href="{{ core_url('vitrin/' ~ v.item.slug ~ '/indir/' ~ v.id) }}">{{ core_e(core__('showcase.download')) }}</a>
+              <button class="btn btn-sm btn-success" name="decision" value="approve">{{ core_e(core__('showcase.approve')) }}</button>
+              <button class="btn btn-sm btn-outline-danger" name="decision" value="reject">{{ core_e(core__('showcase.reject')) }}</button></form></td></tr>
+        {% endfor %}
+        </tbody></table></div></div>
+  {% endif %}
+
+  <div class="card shadow-sm">
+    <div class="card-header d-flex flex-wrap gap-2 align-items-center justify-content-between">
+      <span class="fw-semibold">{{ core_e(core__('showcase.admin_tab_items')) }}{% if pendingCount %} <span class="badge bg-warning text-dark">{{ pendingCount }} {{ core_e(core__('showcase.status_pending')) }}</span>{% endif %}</span>
+      <form method="get" class="d-flex gap-2"><select class="form-select form-select-sm" name="status" onchange="this.form.submit()">
+        <option value="">{{ core_e(core__('showcase.type_all')) }}</option>
+        {% for s in ['pending', 'published', 'draft', 'rejected', 'archived'] %}<option value="{{ s }}" {{ status == s ? 'selected' : '' }}>{{ core_e(core__('showcase.status_' ~ s)) }}</option>{% endfor %}
+      </select></form>
+    </div>
+    <div class="table-responsive"><table class="table table-vcenter mb-0">
+      <thead><tr><th>{{ core_e(core__('showcase.f_title')) }}</th><th>{{ core_e(core__('showcase.type')) }}</th><th>{{ core_e(core__('showcase.author')) }}</th><th>{{ core_e(core__('showcase.f_price')) }}</th><th>{{ core_e(core__('showcase.admin_status')) }}</th><th></th></tr></thead>
+      <tbody>
+      {% for i in items %}
+        <tr>
+          <td><a href="{{ core_url('vitrin/' ~ i.slug) }}" target="_blank">{{ core_e(i.title) }}</a>{% if i.is_featured %} <i class="ti ti-star-filled text-warning"></i>{% endif %}</td>
+          <td>{{ core_e(core__('showcase.type_' ~ i.type)) }}</td>
+          <td>{{ core_e(i.user.username|default('-')) }}</td>
+          <td>{{ i.price_cents > 0 ? core_e(i.priceLabel) : core_e(core__('showcase.free')) }}</td>
+          <td>{{ core_e(core__('showcase.status_' ~ i.status)) }}</td>
+          <td>
+            <div class="d-flex flex-wrap gap-1">
+            {% if i.status == 'pending' %}
+              <form method="post" action="{{ core_url(adminPath ~ '/vitrin/' ~ i.id ~ '/approve') }}">{{ core_csrf_field('showcase_admin')|raw }}<button class="btn btn-sm btn-success">{{ core_e(core__('showcase.approve')) }}</button></form>
+              <form method="post" action="{{ core_url(adminPath ~ '/vitrin/' ~ i.id ~ '/reject') }}" class="d-flex gap-1">{{ core_csrf_field('showcase_admin')|raw }}<input class="form-control form-control-sm" name="reason" required maxlength="500" placeholder="{{ core_e(core__('showcase.admin_reason_ph')) }}"><button class="btn btn-sm btn-outline-danger">{{ core_e(core__('showcase.reject')) }}</button></form>
+            {% endif %}
+            {% if i.status == 'published' %}
+              <form method="post" action="{{ core_url(adminPath ~ '/vitrin/' ~ i.id ~ '/feature') }}">{{ core_csrf_field('showcase_admin')|raw }}<button class="btn btn-sm btn-outline-secondary">{{ core_e(core__(i.is_featured ? 'showcase.unfeature' : 'showcase.feature')) }}</button></form>
+            {% endif %}
+            <form method="post" action="{{ core_url(adminPath ~ '/vitrin/' ~ i.id ~ '/delete') }}" data-confirm="{{ core__('showcase.confirm_delete')|e('html_attr') }}">{{ core_csrf_field('showcase_admin')|raw }}<button class="btn btn-sm btn-outline-danger">{{ core_e(core__('showcase.delete')) }}</button></form>
+            </div>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="6" class="text-muted text-center py-4">{{ core_e(core__('showcase.empty_all')) }}</td></tr>{% endfor %}
+      </tbody></table></div>
+  </div>
+</div>
+{% endblock %}

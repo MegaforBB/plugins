@@ -1,0 +1,19 @@
+{% import '@Showcase/frontend/partials/_m.html.twig' as m %}
+{# Yoğun satır (eklenti, çekirdek): item (+user, latestVersion) #}
+{% set v = item.latestVersion %}
+{% set upd = v ? v.created_at : item.published_at %}
+<article class="sc-row">
+  {% include '@Showcase/frontend/partials/cover.html.twig' with { item: item, size: 'row' } %}
+  <div>
+    <div class="sc-row__title"><a href="{{ core_url('vitrin/' ~ item.slug) }}">{{ core_e(item.title) }}</a>{% if v %}<span class="sc-row__ver">v{{ core_e(v.version) }}</span>{% endif %}</div>
+    <p class="sc-row__sum">{{ core_e(item.summary) }}</p>
+    <div class="sc-row__meta">
+      {% if item.is_featured %}<span class="sc-feat">{{ core_e(core__('showcase.featured_label')) }}</span>{% endif %}
+      {{ core_e(item.user.username|default('-')) }}{% if upd %} · {{ core_e(core__('showcase.updated_on')) }}: {{ upd|date('d.m.Y') }}{% endif %}{% if v and (v.compat_min or v.compat_max) %} · {{ core_e(core__('showcase.compat_short')) }}: {{ core_e(m.compat(v.compat_min, v.compat_max)) }}{% endif %}
+    </div>
+    <div class="sc-row__inline">{{ item.download_count|number_format(0, ',', '.') }} {{ core_e(core__('showcase.downloads_l')) }} · {{ item.review_count ? item.rating|number_format(1, ',', '.') : '—' }} · {% if item.price_cents > 0 %}{{ core_e(item.priceLabel) }}{% else %}<span class="sc-free">{{ core_e(core__('showcase.free')) }}</span>{% endif %}</div>
+  </div>
+  <div class="sc-row__n">{{ item.download_count|number_format(0, ',', '.') }}<small>{{ core_e(core__('showcase.downloads_l')) }}</small></div>
+  <div class="sc-row__n">{% if item.review_count %}{{ item.rating|number_format(1, ',', '.') }}<small>({{ core_e(core__('showcase.reviews_count', {count: item.review_count})) }})</small>{% else %}—{% endif %}</div>
+  <div class="sc-row__n">{% if item.price_cents > 0 %}{{ core_e(item.priceLabel) }}{% else %}<span class="sc-free">{{ core_e(core__('showcase.free')) }}</span>{% endif %}</div>
+</article>

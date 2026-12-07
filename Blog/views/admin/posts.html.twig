@@ -1,0 +1,61 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@Blog/admin/_nav.html.twig' with { tab: 'posts' } %}
+  <div class="card">
+    <div class="card-header d-flex flex-wrap gap-1">
+      {% for k in ['', 'published', 'scheduled', 'pending', 'draft', 'rejected', 'trash'] %}
+        <a class="btn btn-sm {{ status == k ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ core_url(adminPath ~ '/blog/posts') }}{{ k ? '?status=' ~ k : '' }}">{{ core_e(core__('blog.pf_' ~ (k ?: 'all'))) }} <span class="badge bg-light text-dark">{{ tabs[k] }}</span></a>
+      {% endfor %}
+    </div>
+    <div class="card-body border-bottom">
+      <form method="get" class="row g-2 align-items-end">
+        <input type="hidden" name="status" value="{{ status }}">
+        <div class="col-md-3"><input class="form-control form-control-sm" name="q" value="{{ core_e(q) }}" placeholder="{{ core_e(core__('blog.pf_search')) }}"></div>
+        <div class="col-md-2"><select class="form-select form-select-sm" name="category"><option value="">{{ core_e(core__('blog.category')) }}</option>{% for c in categories %}<option value="{{ c.id }}" {{ catId == c.id ? 'selected' : '' }}>{{ core_e(c.name) }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><input class="form-control form-control-sm" name="author" value="{{ core_e(author) }}" placeholder="{{ core_e(core__('blog.pf_author')) }}"></div>
+        <div class="col-md-2"><select class="form-select form-select-sm" name="sort">{% for s in ['new', 'old', 'views', 'comments', 'likes', 'title'] %}<option value="{{ s }}" {{ sort == s ? 'selected' : '' }}>{{ core_e(core__('blog.sort_' ~ s)) }}</option>{% endfor %}</select></div>
+        <div class="col-md-1"><button class="btn btn-sm btn-primary w-100">{{ core_e(core__('blog.filter')) }}</button></div>
+      </form>
+    </div>
+
+    <form method="post" action="{{ core_url(adminPath ~ '/blog/posts/bulk') }}" id="bl-bulk">
+      {{ core_csrf_field('blog_admin')|raw }}<input type="hidden" name="_back" value="{{ core_url(adminPath ~ '/blog/posts') }}?{{ qs }}{{ qs ? '&' : '' }}page={{ pagination.page }}">
+      <div class="p-3 d-flex flex-wrap gap-2 align-items-center border-bottom bg-light">
+        <select class="form-select form-select-sm" name="action" style="width:auto">
+          <option value="">{{ core_e(core__('blog.bulk_action')) }}</option>
+          {% for a in ['publish', 'unpublish', 'reject', 'feature', 'unfeature', 'pin', 'unpin', 'category', 'trash', 'restore', 'delete'] %}<option value="{{ a }}">{{ core_e(core__('blog.bulk_' ~ a)) }}</option>{% endfor %}
+        </select>
+        <select class="form-select form-select-sm" name="category_id" style="width:auto"><option value="">{{ core_e(core__('blog.bulk_to_category')) }}</option>{% for c in categories %}<option value="{{ c.id }}">{{ core_e(c.name) }}</option>{% endfor %}</select>
+        <input class="form-control form-control-sm" name="note" maxlength="300" placeholder="{{ core_e(core__('blog.bulk_note')) }}" style="width:220px">
+        <button class="btn btn-sm btn-primary" type="submit">{{ core_e(core__('blog.apply')) }}</button>
+        <span class="text-muted small ms-auto">{{ pagination.total }} {{ core_e(core__('blog.pf_total')) }}</span>
+      </div>
+      <div class="table-responsive"><table class="table table-vcenter mb-0">
+        <thead><tr><th style="width:32px"><input type="checkbox" class="form-check-input" onclick="document.querySelectorAll('#bl-bulk .bl-ck').forEach(function(c){c.checked=this.checked}.bind(this))"></th>
+          <th>{{ core_e(core__('blog.f_title')) }}</th><th>{{ core_e(core__('blog.category')) }}</th><th>{{ core_e(core__('blog.author')) }}</th><th>{{ core_e(core__('blog.status')) }}</th><th class="text-end">{{ core_e(core__('blog.views_l')) }}</th><th class="text-end">{{ core_e(core__('blog.comments')) }}</th><th>{{ core_e(core__('blog.pf_date')) }}</th><th></th></tr></thead>
+        <tbody>
+        {% for p in items %}
+          <tr>
+            <td><input type="checkbox" class="form-check-input bl-ck" name="ids[]" value="{{ p.id }}"></td>
+            <td><a href="{{ core_url('blog/' ~ p.slug) }}" target="_blank">{{ core_e(p.title) }}</a>{% if p.is_featured %} <span class="badge bg-warning text-dark">{{ core_e(core__('blog.featured')) }}</span>{% endif %}{% if p.is_pinned %} <span class="badge bg-secondary">{{ core_e(core__('blog.pinned')) }}</span>{% endif %}</td>
+            <td>{{ core_e(p.category.name|default('—')) }}</td>
+            <td>{{ core_e(p.user.username|default('-')) }}</td>
+            <td>{% if p.deleted_at %}<span class="badge bg-dark">{{ core_e(core__('blog.pf_trash')) }}</span>
+              {% elseif p.status == 'published' and p.published_at > now %}<span class="badge bg-info">{{ core_e(core__('blog.st_scheduled_short')) }}</span>
+              {% else %}<span class="badge bg-{{ {published: 'success', pending: 'warning', draft: 'secondary', rejected: 'danger'}[p.status]|default('secondary') }}">{{ core_e(core__('blog.st_' ~ p.status)) }}</span>{% endif %}</td>
+            <td class="text-end">{{ p.view_count|number_format(0, ',', '.') }}</td><td class="text-end">{{ p.comment_count }}</td>
+            <td class="text-muted small">{{ (p.published_at ?: p.created_at)|date('d.m.Y H:i') }}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-secondary" href="{{ core_url('blog/' ~ p.slug ~ '/duzenle') }}" target="_blank">{{ core_e(core__('blog.edit')) }}</a>
+              {% if p.status == 'pending' and not p.deleted_at %}<button class="btn btn-sm btn-success" form="bl-one-{{ p.id }}" name="decision" value="approve">{{ core_e(core__('blog.approve')) }}</button>{% endif %}
+            </td>
+          </tr>
+        {% else %}<tr><td colspan="9" class="text-center text-muted py-4">{{ core_e(core__('blog.pf_empty')) }}</td></tr>{% endfor %}
+        </tbody></table></div>
+    </form>
+    {% for p in items %}{% if p.status == 'pending' and not p.deleted_at %}<form id="bl-one-{{ p.id }}" method="post" action="{{ core_url(adminPath ~ '/blog/posts/' ~ p.id ~ '/status') }}">{{ core_csrf_field('blog_admin')|raw }}<input type="hidden" name="_back" value="{{ core_url(adminPath ~ '/blog/posts') }}?{{ qs }}"></form>{% endif %}{% endfor %}
+    {% include '@Blog/admin/_pager.html.twig' with { base: core_url(adminPath ~ '/blog/posts') } %}
+  </div>
+</div>
+{% endblock %}

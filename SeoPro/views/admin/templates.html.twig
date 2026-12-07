@@ -1,0 +1,23 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@SeoPro/admin/_nav.html.twig' %}
+  <form method="post" action="{{ core_url(adminPath ~ '/seo/templates') }}" class="card shadow-sm"><div class="card-body d-grid gap-3">
+    {{ core_csrf_field('seopro_admin')|raw }}
+    <div class="alert alert-info mb-0">{{ core_e(core__('seopro.tpl_intro')) }}</div>
+    <div class="seo-chips" data-seo-vars>{% for v in vars %}<button type="button" data-v="{{ '{' ~ v ~ '}' }}">{{ '{' ~ v ~ '}' }}</button>{% endfor %}</div>
+    <div class="table-responsive"><table class="table table-vcenter">
+      <thead><tr><th style="width:140px">{{ core_e(core__('seopro.tpl_type')) }}</th><th>{{ core_e(core__('seopro.tpl_title')) }}</th><th>{{ core_e(core__('seopro.tpl_desc')) }}</th></tr></thead>
+      <tbody>
+      {% for t in types %}
+        <tr><td><strong>{{ core_e(core__('seopro.tplt_' ~ t)) }}</strong></td>
+          <td><input class="form-control" name="title_{{ t }}" maxlength="255" data-seo-target value="{{ s['seopro.title_tpl.' ~ t]|default('') }}" placeholder="{{ core_e(core__('seopro.tpl_default')) }}"></td>
+          <td><input class="form-control" name="desc_{{ t }}" maxlength="500" data-seo-target value="{{ s['seopro.desc_tpl.' ~ t]|default('') }}" placeholder="{{ core_e(core__('seopro.tpl_default')) }}"></td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    <div class="row g-2"><div class="col-md-3"><label class="form-label">{{ core_e(core__('seopro.set_desc_max')) }}</label><input class="form-control" type="number" name="desc_max_chars" min="80" max="320" value="{{ s['seopro.desc_max_chars']|default(160) }}"></div></div>
+    <div><button class="btn btn-primary" type="submit" {{ canManage ? '' : 'disabled' }}>{{ core_e(core__('seopro.save')) }}</button></div>
+  </div></form>
+</div>
+<script>{{ source('@SeoPro/seo.js')|raw }}</script>
+{% endblock %}

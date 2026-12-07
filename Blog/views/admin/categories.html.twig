@@ -1,0 +1,50 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@Blog/admin/_nav.html.twig' with { tab: 'categories' } %}
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card"><div class="card-header fw-semibold">{{ core_e(core__('blog.admin_tab_categories')) }} ({{ items|length }})</div>
+        {% for c in items %}
+          <details class="border-bottom">
+            <summary class="p-3 d-flex gap-2 align-items-center" style="cursor:pointer">
+              <span style="width:12px;height:12px;background:{{ c.color }};display:inline-block"></span>
+              <strong>{{ core_e(c.name) }}</strong> <code class="text-muted">{{ core_e(c.slug) }}</code>
+              <span class="badge bg-light text-dark">{{ c.post_count }}</span>
+              {% if not c.is_active %}<span class="badge bg-secondary">{{ core_e(core__('blog.cat_hidden')) }}</span>{% endif %}
+            </summary>
+            <form method="post" action="{{ core_url(adminPath ~ '/blog/categories/' ~ c.id) }}" class="p-3 pt-0 row g-2">
+              {{ core_csrf_field('blog_admin')|raw }}
+              <div class="col-md-6"><label class="form-label">{{ core_e(core__('blog.cat_name')) }}</label><input class="form-control" name="name" value="{{ core_e(c.name) }}" required maxlength="120"></div>
+              <div class="col-md-6"><label class="form-label">{{ core_e(core__('blog.cat_slug')) }}</label><input class="form-control" name="slug" value="{{ core_e(c.slug) }}" maxlength="90"></div>
+              <div class="col-12"><label class="form-label">{{ core_e(core__('blog.cat_desc')) }}</label><input class="form-control" name="description" value="{{ core_e(c.description) }}" maxlength="300"></div>
+              <div class="col-md-3"><label class="form-label">{{ core_e(core__('blog.cat_color')) }}</label><input class="form-control form-control-color" type="color" name="color" value="{{ c.color }}"></div>
+              <div class="col-md-3"><label class="form-label">{{ core_e(core__('blog.cat_order')) }}</label><input class="form-control" type="number" min="0" name="sort_order" value="{{ c.sort_order }}"></div>
+              <div class="col-md-6 d-flex align-items-end"><label class="form-check"><input class="form-check-input" type="checkbox" name="is_active" {{ c.is_active ? 'checked' : '' }}> <span class="form-check-label">{{ core_e(core__('blog.cat_active')) }}</span></label></div>
+              <div class="col-md-6"><label class="form-label">{{ core_e(core__('blog.cat_seo_title')) }}</label><input class="form-control" name="seo_title" value="{{ core_e(c.seo_title) }}" maxlength="160"></div>
+              <div class="col-md-6"><label class="form-label">{{ core_e(core__('blog.cat_seo_desc')) }}</label><input class="form-control" name="seo_desc" value="{{ core_e(c.seo_desc) }}" maxlength="300"></div>
+              <div class="col-12"><button class="btn btn-primary">{{ core_e(core__('blog.save')) }}</button></div>
+            </form>
+            <form method="post" action="{{ core_url(adminPath ~ '/blog/categories/' ~ c.id ~ '/delete') }}" class="p-3 pt-0 d-flex gap-2 align-items-center" data-confirm="{{ core__('blog.confirm_cat_delete')|e('html_attr') }}">
+              {{ core_csrf_field('blog_admin')|raw }}
+              <select class="form-select form-select-sm" name="move_to" style="width:auto"><option value="">{{ core_e(core__('blog.cat_move_none')) }}</option>{% for o in items|filter(x => x.id != c.id) %}<option value="{{ o.id }}">{{ core_e(o.name) }}</option>{% endfor %}</select>
+              <button class="btn btn-sm btn-outline-danger">{{ core_e(core__('blog.delete')) }}</button>
+            </form>
+          </details>
+        {% else %}<div class="card-body text-muted">{{ core_e(core__('blog.cat_none')) }}</div>{% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card"><div class="card-header fw-semibold">{{ core_e(core__('blog.cat_new')) }}</div>
+        <form method="post" action="{{ core_url(adminPath ~ '/blog/categories') }}" class="card-body d-grid gap-2">
+          {{ core_csrf_field('blog_admin')|raw }}
+          <input class="form-control" name="name" placeholder="{{ core_e(core__('blog.cat_name')) }}" required maxlength="120">
+          <input class="form-control" name="description" placeholder="{{ core_e(core__('blog.cat_desc')) }}" maxlength="300">
+          <div class="d-flex gap-2 align-items-center"><input class="form-control form-control-color" type="color" name="color" value="#1B5E6B"><input class="form-control" type="number" min="0" name="sort_order" value="0" style="width:90px"><label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="is_active" checked> <span class="form-check-label">{{ core_e(core__('blog.cat_active')) }}</span></label></div>
+          <button class="btn btn-primary">{{ core_e(core__('blog.cat_add')) }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

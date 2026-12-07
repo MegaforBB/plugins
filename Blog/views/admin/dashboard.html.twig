@@ -1,0 +1,66 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@Blog/admin/_nav.html.twig' with { tab: 'dashboard' } %}
+  {% if not moduleOn %}<div class="alert alert-warning">{{ core_e(core__('blog.admin_module_off')) }} <a href="{{ core_url(adminPath ~ '/blog/settings') }}">{{ core_e(core__('blog.admin_tab_settings')) }}</a></div>{% endif %}
+
+  <div class="row g-3 mb-3">
+    {% for k, c in {live: 'success', pending: 'warning', draft: 'secondary', scheduled: 'info', views: 'primary', comments: 'primary', likes: 'primary', comments_pending: 'warning'} %}
+      <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3">
+        <div class="text-muted small">{{ core_e(core__('blog.stat_' ~ k)) }}</div>
+        <div class="h2 mb-0 text-{{ c }}">{{ stats[k]|number_format(0, ',', '.') }}</div>
+      </div></div></div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-header fw-semibold">{{ core_e(core__('blog.dash_pending')) }} ({{ stats.pending }})</div>
+        {% if pending|length %}
+        <div class="table-responsive"><table class="table table-vcenter mb-0"><tbody>
+          {% for p in pending %}
+            <tr><td><a href="{{ core_url('blog/' ~ p.slug) }}" target="_blank">{{ core_e(p.title) }}</a><div class="text-muted small">{{ core_e(p.user.username|default('-')) }} · {{ p.updated_at|date('d.m.Y H:i') }}</div></td>
+              <td class="text-end"><form method="post" action="{{ core_url(adminPath ~ '/blog/posts/' ~ p.id ~ '/status') }}" class="d-inline">{{ core_csrf_field('blog_admin')|raw }}<input type="hidden" name="_back" value="{{ core_url(adminPath ~ '/blog') }}"><button class="btn btn-sm btn-success" name="decision" value="approve">{{ core_e(core__('blog.approve')) }}</button></form>
+              <a class="btn btn-sm btn-outline-secondary" href="{{ core_url('blog/' ~ p.slug ~ '/duzenle') }}" target="_blank">{{ core_e(core__('blog.edit')) }}</a></td></tr>
+          {% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="card-body text-muted">{{ core_e(core__('blog.dash_none')) }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-header fw-semibold">{{ core_e(core__('blog.dash_pending_comments')) }} ({{ stats.comments_pending }})</div>
+        {% if pendingComments|length %}
+        <div class="table-responsive"><table class="table table-vcenter mb-0"><tbody>
+          {% for c in pendingComments %}
+            <tr><td>{{ core_e(c.body|slice(0, 120)) }}<div class="text-muted small">{{ core_e(c.user.username|default('-')) }} → <a href="{{ core_url('blog/' ~ c.post.slug) }}#c{{ c.id }}" target="_blank">{{ core_e(c.post.title|default('')) }}</a></div></td>
+              <td class="text-end"><form method="post" action="{{ core_url(adminPath ~ '/blog/comments/bulk') }}" class="d-inline">{{ core_csrf_field('blog_admin')|raw }}<input type="hidden" name="_back" value="{{ core_url(adminPath ~ '/blog') }}"><input type="hidden" name="ids[]" value="{{ c.id }}"><button class="btn btn-sm btn-success" name="action" value="approve">{{ core_e(core__('blog.approve')) }}</button> <button class="btn btn-sm btn-outline-danger" name="action" value="spam">{{ core_e(core__('blog.spam')) }}</button></form></td></tr>
+          {% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="card-body text-muted">{{ core_e(core__('blog.dash_none')) }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-header fw-semibold">{{ core_e(core__('blog.dash_top')) }}</div>
+        <div class="table-responsive"><table class="table table-vcenter mb-0">
+          <thead><tr><th>{{ core_e(core__('blog.f_title')) }}</th><th class="text-end">{{ core_e(core__('blog.views_l')) }}</th><th class="text-end">{{ core_e(core__('blog.comments')) }}</th><th class="text-end">{{ core_e(core__('blog.like')) }}</th></tr></thead>
+          <tbody>{% for p in top %}<tr><td><a href="{{ core_url('blog/' ~ p.slug) }}" target="_blank">{{ core_e(p.title) }}</a></td><td class="text-end">{{ p.view_count|number_format(0, ',', '.') }}</td><td class="text-end">{{ p.comment_count }}</td><td class="text-end">{{ p.like_count }}</td></tr>
+          {% else %}<tr><td colspan="4" class="text-muted">{{ core_e(core__('blog.dash_none')) }}</td></tr>{% endfor %}</tbody></table></div>
+      </div>
+    </div>
+    <div class="col-lg-3">
+      <div class="card h-100"><div class="card-header fw-semibold">{{ core_e(core__('blog.dash_months')) }}</div>
+        <div class="table-responsive"><table class="table mb-0"><tbody>
+          {% for m in months %}<tr><td>{{ core_e(core__('blog.month_' ~ (m.ym|slice(5, 2) + 0))) }} {{ m.ym|slice(0, 4) }}</td><td class="text-end">{{ m.c }}</td><td class="text-end text-muted">{{ m.v|number_format(0, ',', '.') }}</td></tr>
+          {% else %}<tr><td class="text-muted">{{ core_e(core__('blog.dash_none')) }}</td></tr>{% endfor %}</tbody></table></div>
+      </div>
+    </div>
+    <div class="col-lg-3">
+      <div class="card h-100"><div class="card-header fw-semibold">{{ core_e(core__('blog.dash_authors')) }}</div>
+        <div class="table-responsive"><table class="table mb-0"><tbody>
+          {% for a in authors %}<tr><td>{{ core_e(a.username) }}</td><td class="text-end">{{ a.c }}</td><td class="text-end text-muted">{{ a.v|number_format(0, ',', '.') }}</td></tr>
+          {% else %}<tr><td class="text-muted">{{ core_e(core__('blog.dash_none')) }}</td></tr>{% endfor %}</tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

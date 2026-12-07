@@ -1,0 +1,43 @@
+{% extends "base.html.twig" %}
+{% macro row(r, meta, adminPath) %}
+  {% set m = meta[r.type ~ ':' ~ r.id] ?? null %}
+  <tr>
+    <td style="width:28px"><input type="checkbox" name="t[]" value="{{ r.type }}:{{ r.id }}" form="seo-bulk"></td>
+    <td class="{{ r.level|default(0) == 1 ? 'seo-lv1' : '' }}"><a href="{{ core_url(adminPath ~ '/seo/forums/' ~ r.type ~ '/' ~ r.id) }}">{{ core_e(r.name) }}</a>{% if r.core_noindex|default(false) %} <span class="seo-badge bad">indexing_mode=0</span>{% endif %}</td>
+    <td>{% if m and m.title_tpl %}<span class="seo-badge own">{{ core_e(core__('seopro.row_own')) }}</span>{% else %}<span class="seo-badge">{{ core_e(core__('seopro.row_inherit')) }}</span>{% endif %}</td>
+    <td>{% if m and m.meta_desc %}<span class="seo-badge own">{{ core_e(core__('seopro.row_own')) }}</span>{% else %}<span class="seo-badge">{{ core_e(core__('seopro.row_inherit')) }}</span>{% endif %}</td>
+    <td>{% if m and m.robots_index is not null %}<span class="seo-badge {{ m.robots_index ? 'ok' : 'bad' }}">{{ m.robots_index ? 'index' : 'noindex' }}</span>{% else %}<span class="seo-badge">—</span>{% endif %}
+        {% if m and m.noindex_topics == 1 %}<span class="seo-badge bad">{{ core_e(core__('seopro.row_topics_noindex')) }}</span>{% endif %}</td>
+    <td>{% if m and m.sitemap_include is not null %}<span class="seo-badge {{ m.sitemap_include ? 'ok' : 'bad' }}">{{ m.sitemap_include ? '✓' : '✗' }}</span>{% else %}<span class="seo-badge">—</span>{% endif %}</td>
+    <td>{% if m and m.topic_title_tpl %}<span class="seo-badge own">{{ core_e(core__('seopro.row_own')) }}</span>{% else %}<span class="seo-badge">—</span>{% endif %}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ core_url(adminPath ~ '/seo/forums/' ~ r.type ~ '/' ~ r.id) }}">{{ core_e(core__('seopro.edit')) }}</a></td>
+  </tr>
+{% endmacro %}
+{% import _self as m %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@SeoPro/admin/_nav.html.twig' %}
+  <form id="seo-bulk" method="post" action="{{ core_url(adminPath ~ '/seo/forums/bulk') }}" class="card shadow-sm mb-3"><div class="card-body d-flex flex-wrap gap-2 align-items-end">
+    {{ core_csrf_field('seopro_admin')|raw }}
+    <div><label class="form-label mb-0">{{ core_e(core__('seopro.bulk_action')) }}</label>
+      <select class="form-select form-select-sm" name="action">
+        {% for a in ['noindex_topics_on', 'noindex_topics_off', 'noindex_topics_inherit', 'robots_noindex', 'robots_index', 'robots_inherit', 'sitemap_include', 'sitemap_exclude', 'sitemap_inherit', 'priority', 'changefreq', 'apply_template', 'copy_children', 'reset'] %}<option value="{{ a }}">{{ core_e(core__('seopro.bulk_' ~ a)) }}</option>{% endfor %}
+      </select></div>
+    <div><label class="form-label mb-0">{{ core_e(core__('seopro.bulk_value')) }}</label><input class="form-control form-control-sm" name="value" placeholder="0.8 / weekly" style="width:120px"></div>
+    <button class="btn btn-sm btn-primary" type="submit" data-confirm="{{ core__('seopro.bulk_confirm')|e('html_attr') }}">{{ core_e(core__('seopro.bulk_apply')) }}</button>
+    <span class="text-muted small">{{ core_e(core__('seopro.bulk_hint')) }}</span>
+  </div></form>
+
+  <div class="card shadow-sm"><div class="table-responsive"><table class="table table-vcenter seo-tree mb-0">
+    <thead><tr><th></th><th>{{ core_e(core__('seopro.col_target')) }}</th><th>{{ core_e(core__('seopro.col_title')) }}</th><th>{{ core_e(core__('seopro.col_desc')) }}</th><th>Robots</th><th>Sitemap</th><th>{{ core_e(core__('seopro.col_topic_tpl')) }}</th><th></th></tr></thead>
+    <tbody>
+    {% for g in tree %}
+      <tr class="table-active"><td><input type="checkbox" name="t[]" value="{{ g.head.type }}:{{ g.head.id }}" form="seo-bulk"></td><td colspan="6"><strong>{{ core_e(g.head.name) }}</strong> <span class="seo-badge">{{ core_e(core__(g.head.article ? 'seopro.kind_article_category' : 'seopro.kind_category')) }}</span></td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ core_url(adminPath ~ '/seo/forums/' ~ g.head.type ~ '/' ~ g.head.id) }}">{{ core_e(core__('seopro.edit')) }}</a></td></tr>
+      {% for r in g.rows %}{{ m.row(r, meta, adminPath) }}{% endfor %}
+    {% endfor %}
+    {% if docs|length %}<tr class="table-active"><td colspan="8"><strong>{{ core_e(core__('seopro.kind_docs')) }}</strong></td></tr>{% for d in docs %}{{ m.row(d, meta, adminPath) }}{% endfor %}{% endif %}
+    <tr class="table-active"><td colspan="8"><strong>{{ core_e(core__('seopro.kind_topic_types')) }}</strong></td></tr>
+    {% for d in types %}{{ m.row(d, meta, adminPath) }}{% endfor %}
+    </tbody></table></div></div>
+</div>
+{% endblock %}

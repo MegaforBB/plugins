@@ -1,0 +1,17 @@
+{% extends "base.html.twig" %}
+{% block head_extra %}<link rel="stylesheet" href="{{ core_url('vitrin/varlik/stil') }}?v={{ scAssetVer }}"><script>document.documentElement.classList.add('sc-js')</script>{% endblock %}
+
+{% block content %}
+<div class="sc-wrap">
+  <header class="sc-top"><div><h1>{{ core_e(core__('showcase.member_title', {name: author.username})) }}</h1></div><a href="{{ core_url('vitrin') }}">{{ core_e(core__('showcase.nav_label')) }}</a></header>
+  <div class="sc-layout">
+    <main class="sc-main">
+      {% if items|length %}
+        <div class="sc-rows">{% for item in items %}{% include '@Showcase/frontend/partials/row.html.twig' %}{% endfor %}</div>
+      {% else %}<div class="sc-empty"><strong>{{ core_e(core__('showcase.empty_user')) }}</strong></div>{% endif %}
+    </main>
+    <aside class="sc-aside">{% include '@Showcase/frontend/partials/widgets.html.twig' %}</aside>
+  </div>
+</div>
+<script src="{{ core_url('vitrin/varlik/betik') }}?v={{ scAssetVer }}"></script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{# widgets: WidgetService::build(). Çekirdek yan panelleriyle aynı blok dili; ikon yok. #}
+{% for w in widgets %}
+  <section class="bl-block" aria-labelledby="blw-{{ w.key }}">
+    <h2 class="bl-bh" id="blw-{{ w.key }}">{{ core_e(core__('blog.w_' ~ w.key)) }}</h2>
+    {% if w.key == 'search' %}
+      <form class="bl-ws" method="get" action="{{ core_url('blog') }}" role="search">
+        <input class="bl-input" type="search" name="q" maxlength="80" placeholder="{{ core_e(core__('blog.search_ph')) }}" aria-label="{{ core_e(core__('blog.search_ph')) }}">
+        <button class="bl-btn bl-btn--primary" type="submit">{{ core_e(core__('blog.search')) }}</button>
+      </form>
+    {% elseif w.cats is defined %}
+      {% for c in w.cats %}<a class="bl-wc" href="{{ core_url('blog/kategori/' ~ c.slug) }}"><b style="--c:{{ c.color }}">{{ core_e(c.name) }}</b><span class="bl-num">{{ c.post_count }}</span></a>{% endfor %}
+    {% elseif w.tags is defined %}
+      <div class="bl-wt">{% for t in w.tags %}<a href="{{ core_url('blog/etiket/' ~ t.slug) }}">{{ core_e(t.name) }}</a>{% endfor %}</div>
+    {% elseif w.months is defined %}
+      {% for m in w.months %}<a class="bl-wc" href="{{ core_url('blog/arsiv/' ~ m.ym) }}"><span>{{ core_e(core__('blog.month_' ~ (m.ym|slice(5, 2) + 0))) }} {{ m.ym|slice(0, 4) }}</span><span class="bl-num">{{ m.c }}</span></a>{% endfor %}
+    {% else %}
+      <ol class="bl-wl">
+        {% for it in w.items %}
+          <li><span><a href="{{ core_url('blog/' ~ it.slug) }}">{{ core_e(it.title) }}</a>
+            <small>{% if w.key == 'popular' %}{{ it.view_count|number_format(0, ',', '.') }} {{ core_e(core__('blog.views_l')) }}{% else %}{{ it.published_at|date('d.m.Y') }}{% endif %}</small></span></li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+  </section>
+{% endfor %}

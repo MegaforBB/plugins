@@ -1,0 +1,8 @@
+{# Tema hücresi (kartsız): görsel 4:3, başlık, yazar·sürüm, fiyat + indirme #}
+{% set v = item.latestVersion %}
+<article class="sc-tile">
+  {% include '@Showcase/frontend/partials/cover.html.twig' with { item: item, size: 'tile' } %}
+  <div class="sc-tile__t"><a href="{{ core_url('vitrin/' ~ item.slug) }}">{{ core_e(item.title) }}</a></div>
+  <div class="sc-tile__l"><span>{{ core_e(item.user.username|default('-')) }}{% if v %} · v{{ core_e(v.version) }}{% endif %}</span></div>
+  <div class="sc-tile__l"><b>{% if item.price_cents > 0 %}{{ core_e(item.priceLabel) }}{% else %}<span class="sc-free">{{ core_e(core__('showcase.free')) }}</span>{% endif %}</b><span>{{ item.download_count|number_format(0, ',', '.') }} {{ core_e(core__('showcase.downloads_l')) }}</span></div>
+</article>

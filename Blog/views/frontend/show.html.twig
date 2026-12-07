@@ -1,0 +1,163 @@
+{% extends "base.html.twig" %}
+{% block head_extra %}<link rel="stylesheet" href="{{ core_url('blog/varlik/stil') }}?v={{ blAssetVer }}">{% endblock %}
+
+{% macro comment(c, replies, can, me, manage, token, postSlug) %}
+  <li id="c{{ c.id }}">
+    <div class="bl-cm__h">
+      <img src="{{ core_e(c.user.avatar_path|default('') != '' ? asset_url(c.user.avatar_path) : avatar_fallback_url(c.user.username|default('User'))) }}" alt="" width="28" height="28" loading="lazy">
+      <strong>{{ core_e(c.user.username|default('-')) }}</strong>
+      <span class="bl-muted bl-small"><time datetime="{{ c.created_at|date('c') }}">{{ c.created_at|date('d.m.Y H:i') }}</time></span>
+      {% if c.status == 'pending' %}<span class="bl-pendtag">{{ core_e(core__('blog.cm_pending')) }}</span>{% endif %}
+    </div>
+    <div class="bl-cm__b">{{ c.body_html|raw }}</div>
+    <div class="bl-cm__act">
+      {% if can and c.status == 'approved' %}<button type="button" data-bl-reply="reply-{{ c.id }}">{{ core_e(core__('blog.reply')) }}</button>{% endif %}
+      {% if manage and c.status != 'approved' %}
+        <form method="post" action="{{ core_url('blog/yorum/' ~ c.id ~ '/karar') }}">{{ token|raw }}<button name="decision" value="approve">{{ core_e(core__('blog.approve')) }}</button></form>
+      {% endif %}
+      {% if manage and c.status != 'spam' %}
+        <form method="post" action="{{ core_url('blog/yorum/' ~ c.id ~ '/karar') }}">{{ token|raw }}<button name="decision" value="spam" class="is-bad">{{ core_e(core__('blog.spam')) }}</button></form>
+      {% endif %}
+      {% if manage or (me and me.id == c.user_id) %}
+        <form method="post" action="{{ core_url('blog/yorum/' ~ c.id ~ '/sil') }}" data-confirm="{{ core_e(core__('blog.confirm_delete_comment')) }}">{{ token|raw }}<button class="is-bad">{{ core_e(core__('blog.delete')) }}</button></form>
+      {% endif %}
+    </div>
+    {% if can and c.status == 'approved' %}
+      <form class="bl-cmform bl-reply" id="reply-{{ c.id }}" method="post" action="{{ core_url('blog/' ~ postSlug ~ '/yorum') }}" hidden>
+        {{ token|raw }}<input type="hidden" name="parent_id" value="{{ c.id }}">
+        <textarea class="bl-textarea" name="body" required maxlength="2000" aria-label="{{ core_e(core__('blog.reply')) }}"></textarea>
+        <div><button class="bl-btn bl-btn--primary bl-btn--sm" type="submit">{{ core_e(core__('blog.send')) }}</button></div>
+      </form>
+    {% endif %}
+    {% if replies[c.id] is defined %}
+      <ul>{% for r in replies[c.id] %}
+        <li id="c{{ r.id }}">
+          <div class="bl-cm__h">
+            <img src="{{ core_e(r.user.avatar_path|default('') != '' ? asset_url(r.user.avatar_path) : avatar_fallback_url(r.user.username|default('User'))) }}" alt="" width="28" height="28" loading="lazy">
+            <strong>{{ core_e(r.user.username|default('-')) }}</strong>
+            <span class="bl-muted bl-small"><time datetime="{{ r.created_at|date('c') }}">{{ r.created_at|date('d.m.Y H:i') }}</time></span>
+            {% if r.status == 'pending' %}<span class="bl-pendtag">{{ core_e(core__('blog.cm_pending')) }}</span>{% endif %}
+          </div>
+          <div class="bl-cm__b">{{ r.body_html|raw }}</div>
+          <div class="bl-cm__act">
+            {% if manage and r.status != 'approved' %}<form method="post" action="{{ core_url('blog/yorum/' ~ r.id ~ '/karar') }}">{{ token|raw }}<button name="decision" value="approve">{{ core_e(core__('blog.approve')) }}</button></form>{% endif %}
+            {% if manage or (me and me.id == r.user_id) %}<form method="post" action="{{ core_url('blog/yorum/' ~ r.id ~ '/sil') }}" data-confirm="{{ core_e(core__('blog.confirm_delete_comment')) }}">{{ token|raw }}<button class="is-bad">{{ core_e(core__('blog.delete')) }}</button></form>{% endif %}
+          </div>
+        </li>
+      {% endfor %}</ul>
+    {% endif %}
+  </li>
+{% endmacro %}
+
+{% block content %}
+{% import _self as t %}
+{% set token = core_csrf_field('blog') %}
+<div class="bl-wrap">
+  {# Makale sayfasıyla birebir aynı breadcrumb #}
+  <nav aria-label="{{ core__('a11y.breadcrumb')|e('html_attr') }}">
+    <ol class="flex items-center gap-2 flex-wrap text-sm text-gray-500 font-medium">
+      <li><a href="{{ core_url('') }}" class="hover:text-[#1a252f] transition-colors">{{ core__('common.home') }}</a></li>
+      <li><i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i></li>
+      <li><a href="{{ core_url('blog') }}" class="hover:text-[#1a252f] transition-colors">{{ core_e(blogTitle) }}</a></li>
+      {% if post.category %}
+      <li><i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i></li>
+      <li><a href="{{ core_url('blog/kategori/' ~ post.category.slug) }}" class="hover:text-[#1a252f] transition-colors">{{ core_e(post.category.name) }}</a></li>
+      {% endif %}
+      <li><i class="fa-solid fa-chevron-right text-[10px] opacity-70"></i></li>
+      <li class="text-gray-900 truncate max-w-[200px] sm:max-w-md" title="{{ core_e(post.title) }}" aria-current="page">{{ core_e(post.title) }}</li>
+    </ol>
+  </nav>
+
+  {% if not live %}
+    <div class="bl-notice" role="status">
+      <strong>{{ core_e(core__('blog.preview')) }}</strong> —
+      {% if post.is_scheduled %}{{ core_e(core__('blog.st_scheduled', {at: post.published_at|date('d.m.Y H:i')})) }}{% else %}{{ core_e(core__('blog.st_' ~ post.status)) }}{% endif %}
+      {% if post.status == 'rejected' and post.reject_note %}: {{ core_e(post.reject_note) }}{% endif %}
+    </div>
+  {% endif %}
+
+  <header class="bl-title-band">
+    {% if post.category %}<a class="bl-cat" style="--c:{{ post.category.color }}" href="{{ core_url('blog/kategori/' ~ post.category.slug) }}">{{ core_e(post.category.name) }}</a>{% endif %}
+    <h1>{{ core_e(post.title) }}</h1>
+    {% if post.excerpt %}<p class="bl-lead">{{ core_e(post.excerpt) }}</p>{% endif %}
+    <div class="bl-author-line">
+      {% if bs.author and post.user %}
+        <img src="{{ core_e(post.user.avatar_path|default('') != '' ? asset_url(post.user.avatar_path) : avatar_fallback_url(post.user.username)) }}" alt="" width="36" height="36">
+      {% endif %}
+      {% include '@Blog/frontend/partials/meta.html.twig' with { post: post } %}
+      {% if manage %}<a class="bl-btn bl-btn--sm" href="{{ core_url('blog/' ~ post.slug ~ '/duzenle') }}">{{ core_e(core__('blog.edit')) }}</a>{% endif %}
+    </div>
+  </header>
+
+  <div class="bl-layout{{ widgets|length ? '' : ' bl-layout--single' }}">
+  <article class="bl-article">
+    {% if post.cover_path %}{% include '@Blog/frontend/partials/cover.html.twig' with { post: post, size: 'wide' } %}{% endif %}
+
+    {% if toc|length %}
+      <details class="bl-toc" open>
+        <summary>{{ core_e(core__('blog.toc')) }}</summary>
+        <ol>{% for h in toc %}<li class="is-{{ h.level }}"><a href="#{{ h.id }}">{{ core_e(h.text) }}</a></li>{% endfor %}</ol>
+      </details>
+    {% endif %}
+
+    <div class="bl-content">{{ bodyHtml|raw }}</div>
+
+    <div class="bl-foot">
+      <div class="bl-tags">{% for tg in post.tags %}<a href="{{ core_url('blog/etiket/' ~ tg.slug) }}">{{ core_e(tg.name) }}</a>{% endfor %}</div>
+      <div class="bl-actions">
+        {% if likesOn and live %}
+          {% if user and canComment %}
+            <form method="post" action="{{ core_url('blog/' ~ post.slug ~ '/begen') }}" data-bl-like>{{ token|raw }}
+              <button class="bl-btn" type="submit" aria-pressed="{{ liked ? 'true' : 'false' }}">{{ core_e(core__('blog.like')) }} <span class="bl-num" data-bl-likes>{{ post.like_count }}</span></button>
+            </form>
+          {% else %}<span class="bl-muted">{{ core_e(core__('blog.like')) }} <span class="bl-num">{{ post.like_count }}</span></span>{% endif %}
+        {% endif %}
+        {% if bs.share and live %}<button class="bl-btn" type="button" data-bl-copy="{{ core_e(canonical_url|default(core_url('blog/' ~ post.slug))) }}" data-done="{{ core_e(core__('blog.copied')) }}">{{ core_e(core__('blog.copy_link')) }}</button>{% endif %}
+      </div>
+    </div>
+
+    {% if bs.author and post.user %}
+      <aside class="bl-authorbox" aria-label="{{ core_e(core__('blog.about_author')) }}">
+        <img src="{{ core_e(post.user.avatar_path|default('') != '' ? asset_url(post.user.avatar_path) : avatar_fallback_url(post.user.username)) }}" alt="" width="48" height="48" loading="lazy">
+        <div><strong>{{ core_e(post.user.username) }}</strong><br><span class="bl-muted">{{ core_e(core__('blog.member_since', {y: post.user.created_at|date('Y')})) }}</span> · <a href="{{ core_url('blog/yazar/' ~ post.user.username|url_encode) }}">{{ core_e(core__('blog.all_posts_by')) }}</a></div>
+      </aside>
+    {% endif %}
+
+    {% if prev or next %}
+      <nav class="bl-pn" aria-label="{{ core_e(core__('blog.prevnext')) }}">
+        {% if prev %}<a href="{{ core_url('blog/' ~ prev.slug) }}" rel="prev"><small>← {{ core_e(core__('blog.prev')) }}</small>{{ core_e(prev.title) }}</a>{% else %}<span></span>{% endif %}
+        {% if next %}<a class="is-next" href="{{ core_url('blog/' ~ next.slug) }}" rel="next"><small>{{ core_e(core__('blog.next')) }} →</small>{{ core_e(next.title) }}</a>{% endif %}
+      </nav>
+    {% endif %}
+
+    {% if related|length %}
+      <section aria-labelledby="bl-rel">
+        <h2 class="bl-h2" id="bl-rel">{{ core_e(core__('blog.related')) }}</h2>
+        <div class="bl-related">{% for p in related %}{% include '@Blog/frontend/partials/post-row.html.twig' with { post: p } %}{% endfor %}</div>
+      </section>
+    {% endif %}
+
+    {% if commentsOn %}
+      <section id="yorumlar" aria-labelledby="bl-cmh">
+        <h2 class="bl-h2" id="bl-cmh">{{ core_e(core__('blog.comments')) }} ({{ post.comment_count }})</h2>
+        {% if comments|length %}
+          <ul class="bl-cm">{% for c in comments %}{{ t.comment(c, replies, canComment, user, isBlogStaff, token, post.slug) }}{% endfor %}</ul>
+        {% else %}<p class="bl-muted">{{ core_e(core__('blog.no_comments')) }}</p>{% endif %}
+        {% if live %}
+          {% if canComment %}
+            <form class="bl-cmform" method="post" action="{{ core_url('blog/' ~ post.slug ~ '/yorum') }}">
+              {{ token|raw }}
+              <label for="bl-cm-body"><strong>{{ core_e(core__('blog.leave_comment')) }}</strong></label>
+              <textarea class="bl-textarea" id="bl-cm-body" name="body" required maxlength="2000"></textarea>
+              <div><button class="bl-btn bl-btn--primary" type="submit">{{ core_e(core__('blog.send')) }}</button></div>
+            </form>
+          {% elseif not user %}<p class="bl-muted"><a href="{{ core_url('login') }}?return={{ core_url('blog/' ~ post.slug)|url_encode }}">{{ core_e(core__('blog.login_to_comment')) }}</a></p>{% endif %}
+        {% endif %}
+      </section>
+    {% endif %}
+  </article>
+  {% if widgets|length %}<aside class="bl-aside" aria-label="{{ core_e(core__('blog.widgets')) }}">{% include '@Blog/frontend/partials/widgets.html.twig' %}</aside>{% endif %}
+  </div>
+</div>
+{% include '@Blog/frontend/partials/js.html.twig' %}
+{% endblock %}

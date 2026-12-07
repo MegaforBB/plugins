@@ -1,0 +1,6 @@
+{
+    "name": "İdea Panosu",
+    "version": "1.0.0",
+    "description": "Üyelerin özellik isteği/fikir paylaşıp oy verdiği ve yönetimin durum takibi yaptığı pano (/idelist). Çekirdekten eklentiye taşındı; veriler tablolarda korunur.",
+    "author": "MegaforBB"
+}

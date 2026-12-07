@@ -1,0 +1,11 @@
+{# rating (float), count (int) #}
+{% set full = rating|round(0, 'floor') %}
+{% set half = (rating - full) >= 0.5 %}
+<span class="sc-stars" role="img" aria-label="{{ core__('showcase.rating_aria', {rating: rating|number_format(1, ',', '.')}) }}">
+  {% for i in 1..5 %}
+    {% if i <= full %}<i class="fa-solid fa-star" aria-hidden="true"></i>
+    {% elseif i == full + 1 and half %}<i class="fa-solid fa-star-half-stroke" aria-hidden="true"></i>
+    {% else %}<i class="fa-regular fa-star off" aria-hidden="true"></i>{% endif %}
+  {% endfor %}
+</span>
+{% if count is defined %}<span class="sc-muted">{{ rating|number_format(1, ',', '.') }} ({{ count }})</span>{% endif %}

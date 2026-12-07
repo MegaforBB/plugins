@@ -1,0 +1,27 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@Blog/admin/_nav.html.twig' with { tab: 'tags' } %}
+  <div class="card">
+    <div class="card-header d-flex flex-wrap gap-2 align-items-center">
+      <span class="fw-semibold">{{ core_e(core__('blog.admin_tab_tags')) }} ({{ pagination.total }})</span>
+      <form method="get" class="d-flex gap-2 ms-auto"><input class="form-control form-control-sm" name="q" value="{{ core_e(q) }}" placeholder="{{ core_e(core__('blog.pf_search')) }}"><button class="btn btn-sm btn-primary">{{ core_e(core__('blog.filter')) }}</button></form>
+      {% if unused %}<form method="post" action="{{ core_url(adminPath ~ '/blog/tags/cleanup') }}" data-confirm="{{ core__('blog.confirm_tag_cleanup')|e('html_attr') }}">{{ core_csrf_field('blog_admin')|raw }}<button class="btn btn-sm btn-outline-danger">{{ core_e(core__('blog.tag_cleanup', {n: unused})) }}</button></form>{% endif %}
+    </div>
+    <p class="text-muted small px-3 pt-2 mb-0">{{ core_e(core__('blog.tag_merge_hint')) }}</p>
+    <div class="table-responsive"><table class="table table-vcenter mb-0">
+      <thead><tr><th>{{ core_e(core__('blog.tag_name')) }}</th><th>{{ core_e(core__('blog.cat_slug')) }}</th><th class="text-end">{{ core_e(core__('blog.tag_posts')) }}</th><th></th></tr></thead>
+      <tbody>
+      {% for t in items %}
+        <tr>
+          <td><form method="post" action="{{ core_url(adminPath ~ '/blog/tags/' ~ t.id) }}" class="d-flex gap-2">{{ core_csrf_field('blog_admin')|raw }}<input class="form-control form-control-sm" name="name" value="{{ core_e(t.name) }}" maxlength="60" required style="max-width:260px"><button class="btn btn-sm btn-outline-primary">{{ core_e(core__('blog.save')) }}</button></form></td>
+          <td><code>{{ core_e(t.slug) }}</code></td>
+          <td class="text-end"><a href="{{ core_url('blog/etiket/' ~ t.slug) }}" target="_blank">{{ t.post_count }}</a></td>
+          <td class="text-end"><form method="post" action="{{ core_url(adminPath ~ '/blog/tags/' ~ t.id ~ '/delete') }}" data-confirm="{{ core__('blog.confirm_delete')|e('html_attr') }}">{{ core_csrf_field('blog_admin')|raw }}<button class="btn btn-sm btn-outline-danger">{{ core_e(core__('blog.delete')) }}</button></form></td>
+        </tr>
+      {% else %}<tr><td colspan="4" class="text-center text-muted py-4">{{ core_e(core__('blog.tag_none')) }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    {% include '@Blog/admin/_pager.html.twig' with { base: core_url(adminPath ~ '/blog/tags'), qs: q ? 'q=' ~ (q|url_encode) : '' } %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{# post (+user, category, tags). show_cover: false → kapaksız satır. #}
+<article class="bl-post">
+  <a href="{{ core_url('blog/' ~ post.slug) }}" tabindex="-1" aria-hidden="true">{% include '@Blog/frontend/partials/cover.html.twig' with { post: post, size: 'row' } %}</a>
+  <div>
+    {% if post.category %}<a class="bl-cat" style="--c:{{ post.category.color }}" href="{{ core_url('blog/kategori/' ~ post.category.slug) }}">{{ core_e(post.category.name) }}</a>{% endif %}
+    <h2 class="bl-post__t"><a href="{{ core_url('blog/' ~ post.slug) }}">{{ core_e(post.title) }}</a></h2>
+    <p>{{ core_e(post.excerpt) }}</p>
+    {% include '@Blog/frontend/partials/meta.html.twig' with { post: post } %}
+  </div>
+</article>

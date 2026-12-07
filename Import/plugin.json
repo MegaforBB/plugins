@@ -1,0 +1,6 @@
+{
+    "name": "Veri Aktarımı",
+    "version": "1.0.0",
+    "description": "XenForo, MyBB ve MegaforBB forumlarından veri aktarır. Tek seferlik iş olduğu için çekirdekten çıkarıldı; ihtiyaç olunca etkinleştirin, işiniz bitince devre dışı bırakın.",
+    "author": "MegaforBB"
+}

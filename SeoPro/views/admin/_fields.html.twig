@@ -1,0 +1,52 @@
+{# tabs (sekme => alanlar), row, inherit (alan => {value, from}), vars, hreflangText #}
+{% set tabNames = tabs|keys %}
+{% set attrs = row.getAttributes() %}
+<ul class="nav nav-tabs mb-3" role="tablist">
+  {% for tn in tabNames %}<li class="nav-item"><a class="nav-link {{ loop.first ? 'active' : '' }}" data-bs-toggle="tab" href="#seo-tab-{{ tn }}" role="tab">{{ core_e(core__('seopro.ftab_' ~ tn)) }}</a></li>{% endfor %}
+</ul>
+<div class="tab-content">
+{% for tn, fields in tabs %}
+  <div class="tab-pane {{ loop.first ? 'active show' : '' }}" id="seo-tab-{{ tn }}" role="tabpanel">
+    {% if tn == 'basic' or tn == 'topics' or tn == 'social' %}
+      <div class="seo-chips" data-seo-vars aria-label="{{ core_e(core__('seopro.vars')) }}">{% for v in vars %}<button type="button" data-v="{{ '{' ~ v ~ '}' }}">{{ '{' ~ v ~ '}' }}</button>{% endfor %}</div>
+    {% endif %}
+    {% for f in fields %}
+      {% set n = f.n %}
+      {% set val = attrs[n] is defined ? attrs[n] : null %}
+      {% set inh = inherit[n] is defined ? inherit[n] : null %}
+      <div class="seo-field">
+        <label class="form-label" for="f_{{ n }}">{{ core_e(core__('seopro.f_' ~ n)) }}</label>
+        {% if f.t == 'text' or f.t == 'url' %}
+          <input class="form-control" id="f_{{ n }}" name="{{ n }}" maxlength="{{ f.max|default(255) }}" value="{{ val is null ? '' : val }}" {{ inh ? 'placeholder="' ~ inh.value|e('html_attr') ~ '"' : '' }} {{ f.vars is defined ? 'data-seo-target' : '' }} {{ n == 'title_tpl' or n == 'topic_title_tpl' ? 'data-seo-serp=title' : '' }}>
+        {% elseif f.t == 'textarea' %}
+          <textarea class="form-control" id="f_{{ n }}" name="{{ n }}" rows="3" maxlength="{{ f.max|default(500) }}" {{ inh ? 'placeholder="' ~ inh.value|e('html_attr') ~ '"' : '' }} {{ f.vars is defined ? 'data-seo-target' : '' }} {{ n == 'meta_desc' ? 'data-seo-serp=desc' : '' }}>{{ val is null ? '' : val }}</textarea>
+        {% elseif f.t == 'html' %}
+          <textarea class="form-control" id="f_{{ n }}" name="{{ n }}" rows="7">{{ val is null ? '' : val }}</textarea>
+        {% elseif f.t == 'json' %}
+          <textarea class="form-control font-monospace" id="f_{{ n }}" name="{{ n }}" rows="6" spellcheck="false">{{ val is null ? '' : val }}</textarea>
+        {% elseif f.t == 'hreflang' %}
+          <textarea class="form-control font-monospace" id="f_{{ n }}" name="{{ n }}" rows="4" placeholder="tr=https://ornek.com/...&#10;en=https://ornek.com/en/...&#10;x-default=https://ornek.com/">{{ hreflangText }}</textarea>
+        {% elseif f.t == 'tri' %}
+          <select class="form-select" id="f_{{ n }}" name="{{ n }}">
+            <option value="" {{ val is null ? 'selected' : '' }}>{{ core_e(core__('seopro.inherit')) }}{{ inh ? ' (' ~ inh.value ~ ')' : '' }}</option>
+            <option value="1" {{ val is not null and (val ~ '') == '1' ? 'selected' : '' }}>{{ core_e(core__('seopro.opt_' ~ (f.labels[0]|default('yes')))) }}</option>
+            <option value="0" {{ val is not null and (val ~ '') == '0' ? 'selected' : '' }}>{{ core_e(core__('seopro.opt_' ~ (f.labels[1]|default('no')))) }}</option>
+          </select>
+        {% elseif f.t == 'sel' %}
+          <select class="form-select" id="f_{{ n }}" name="{{ n }}">
+            <option value="">{{ core_e(core__('seopro.inherit')) }}{{ inh ? ' (' ~ inh.value ~ ')' : '' }}</option>
+            {% for o in f.o %}<option value="{{ o }}" {{ val is not null and (val ~ '') == (o ~ '') ? 'selected' : '' }}>{{ o }}</option>{% endfor %}
+          </select>
+        {% elseif f.t == 'int' %}
+          <input class="form-control" type="number" id="f_{{ n }}" name="{{ n }}" value="{{ val is null ? '' : val }}" {{ inh ? 'placeholder="' ~ inh.value|e('html_attr') ~ '"' : '' }}>
+        {% elseif f.t == 'dec' %}
+          <input class="form-control" type="number" step="0.1" min="0" max="1" id="f_{{ n }}" name="{{ n }}" value="{{ val is null ? '' : val }}" {{ inh ? 'placeholder="' ~ inh.value|e('html_attr') ~ '"' : '' }}>
+        {% endif %}
+        {% if f.h is defined %}<div class="form-hint text-muted small">{{ core_e(core__('seopro.h_' ~ n)) }}</div>{% endif %}
+        {% if inh %}<div class="seo-inh">{{ core_e(core__('seopro.inherited_from')) }}: <b>{{ core_e(inh.from) }}</b></div>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% endfor %}
+</div>
+<script>{{ source('@SeoPro/seo.js')|raw }}</script>
