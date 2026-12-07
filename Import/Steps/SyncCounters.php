@@ -88,8 +88,8 @@ class SyncCounters implements ImportStepInterface
             ",
             'forum_stats_last_member' => "
                 UPDATE forum_stats SET
-                    last_member_id       = (SELECT id FROM users WHERE is_banned = 0 ORDER BY id DESC LIMIT 1),
-                    last_member_username = (SELECT username FROM users WHERE is_banned = 0 ORDER BY id DESC LIMIT 1)
+                    last_member_id       = (SELECT id FROM users WHERE is_banned = 0 ORDER BY created_at DESC, id DESC LIMIT 1),
+                    last_member_username = (SELECT username FROM users WHERE is_banned = 0 ORDER BY created_at DESC, id DESC LIMIT 1)
                 WHERE id = 1
             ",
             'article_categories' => "
