@@ -1,0 +1,9 @@
+{# post: yazar · tarih · okuma süresi · yorum · görüntülenme (Ayarlar → Görünüm ile açılıp kapanır) #}
+<div class="bl-meta">
+  {% if post.is_pinned %}<span class="bl-pin">{{ core_e(core__('blog.pinned')) }}</span>{% endif %}
+  {% if bs.author and post.user %}<span><a href="{{ core_url('blog/yazar/' ~ post.user.username|url_encode) }}">{{ core_e(post.user.username) }}</a></span>{% endif %}
+  {% if bs.date and post.published_at %}<span><time datetime="{{ post.published_at|date('c') }}">{{ post.published_at|date('d.m.Y') }}</time></span>{% endif %}
+  {% if bs.reading %}<span>{{ core_e(core__('blog.reading_min', {n: post.reading_min})) }}</span>{% endif %}
+  {% if post.comment_count %}<span>{{ core_e(core__('blog.comments_n', {n: post.comment_count})) }}</span>{% endif %}
+  {% if bs.views %}<span class="bl-num">{{ post.view_count|number_format(0, ',', '.') }} {{ core_e(core__('blog.views_l')) }}</span>{% endif %}
+</div>

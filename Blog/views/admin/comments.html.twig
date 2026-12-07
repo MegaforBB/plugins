@@ -1,0 +1,35 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@Blog/admin/_nav.html.twig' with { tab: 'comments' } %}
+  <div class="card">
+    <div class="card-header d-flex flex-wrap gap-1 align-items-center">
+      {% for k in ['', 'pending', 'approved', 'spam'] %}
+        <a class="btn btn-sm {{ status == k ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ core_url(adminPath ~ '/blog/comments') }}{{ k ? '?status=' ~ k : '' }}">{{ core_e(core__('blog.cf_' ~ (k ?: 'all'))) }} <span class="badge bg-light text-dark">{{ k ? (tabs[k]|default(0)) : (tabs|reduce((a, b) => a + b, 0)) }}</span></a>
+      {% endfor %}
+      <form method="get" class="d-flex gap-2 ms-auto"><input type="hidden" name="status" value="{{ status }}"><input class="form-control form-control-sm" name="q" value="{{ core_e(q) }}" placeholder="{{ core_e(core__('blog.pf_search')) }}"><button class="btn btn-sm btn-primary">{{ core_e(core__('blog.filter')) }}</button></form>
+    </div>
+    <form method="post" action="{{ core_url(adminPath ~ '/blog/comments/bulk') }}" id="bl-cbulk">
+      {{ core_csrf_field('blog_admin')|raw }}<input type="hidden" name="_back" value="{{ core_url(adminPath ~ '/blog/comments') }}?{{ qs }}{{ qs ? '&' : '' }}page={{ pagination.page }}">
+      <div class="p-3 d-flex gap-2 align-items-center border-bottom bg-light">
+        <select class="form-select form-select-sm" name="action" style="width:auto">{% for a in ['approve', 'spam', 'delete'] %}<option value="{{ a }}">{{ core_e(core__('blog.cbulk_' ~ a)) }}</option>{% endfor %}</select>
+        <button class="btn btn-sm btn-primary">{{ core_e(core__('blog.apply')) }}</button>
+      </div>
+      <div class="table-responsive"><table class="table table-vcenter mb-0">
+        <thead><tr><th style="width:32px"><input type="checkbox" class="form-check-input" onclick="document.querySelectorAll('#bl-cbulk .bl-ck').forEach(function(c){c.checked=this.checked}.bind(this))"></th><th>{{ core_e(core__('blog.comment')) }}</th><th>{{ core_e(core__('blog.author')) }}</th><th>{{ core_e(core__('blog.status')) }}</th><th>{{ core_e(core__('blog.pf_date')) }}</th></tr></thead>
+        <tbody>
+        {% for c in items %}
+          <tr>
+            <td><input type="checkbox" class="form-check-input bl-ck" name="ids[]" value="{{ c.id }}"></td>
+            <td style="max-width:520px">{{ core_e(c.body|slice(0, 220)) }}{% if c.body|length > 220 %}…{% endif %}<div class="small"><a href="{{ core_url('blog/' ~ c.post.slug) }}#c{{ c.id }}" target="_blank">{{ core_e(c.post.title|default('')) }}</a>{% if c.parent_id %} <span class="text-muted">· {{ core_e(core__('blog.reply')) }}</span>{% endif %}</div></td>
+            <td>{{ core_e(c.user.username|default('-')) }}</td>
+            <td><span class="badge bg-{{ {approved: 'success', pending: 'warning', spam: 'danger'}[c.status]|default('secondary') }}">{{ core_e(core__('blog.cf_' ~ c.status)) }}</span></td>
+            <td class="text-muted small">{{ c.created_at|date('d.m.Y H:i') }}</td>
+          </tr>
+        {% else %}<tr><td colspan="5" class="text-center text-muted py-4">{{ core_e(core__('blog.cm_none')) }}</td></tr>{% endfor %}
+        </tbody></table></div>
+    </form>
+    {% include '@Blog/admin/_pager.html.twig' with { base: core_url(adminPath ~ '/blog/comments') } %}
+  </div>
+</div>
+{% endblock %}

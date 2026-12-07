@@ -1,0 +1,27 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@SeoPro/admin/_nav.html.twig' with { tab: 'sitemap' } %}
+  <div class="alert alert-info"><strong>{{ core_e(core__('seopro.sitemap_url')) }}:</strong> <a href="{{ indexUrl }}" target="_blank" rel="noopener">{{ indexUrl }}</a><br><small>{{ core_e(core__('seopro.sitemap_ping_note')) }}</small></div>
+  <form method="post" action="{{ core_url(adminPath ~ '/seo/sitemap') }}" class="card shadow-sm mb-3"><div class="card-body d-grid gap-3" style="max-width:820px">
+    {{ core_csrf_field('seopro_admin')|raw }}
+    <label class="form-check form-switch"><input class="form-check-input" type="checkbox" name="enabled" {{ s['seopro.sitemap.enabled']|default('1') == '1' ? 'checked' : '' }}><span class="form-check-label fw-semibold">{{ core_e(core__('seopro.sitemap_enabled')) }}</span></label>
+    <label class="form-check"><input class="form-check-input" type="checkbox" name="exclude_noindex" {{ s['seopro.sitemap.exclude_noindex']|default('1') == '1' ? 'checked' : '' }}><span class="form-check-label">{{ core_e(core__('seopro.sitemap_exclude_noindex')) }}</span></label>
+    <div class="d-flex flex-wrap gap-3">{% for t in allTypes %}<label class="form-check"><input class="form-check-input" type="checkbox" name="types[]" value="{{ t }}" {{ t in types ? 'checked' : '' }}><span class="form-check-label">{{ core_e(core__('seopro.smtype_' ~ t)) }}</span></label>{% endfor %}</div>
+    <div class="row g-2">
+      <div class="col-md-3"><label class="form-label">{{ core_e(core__('seopro.sitemap_ttl')) }}</label><input class="form-control" type="number" name="ttl" value="{{ s['seopro.sitemap.ttl']|default(3600) }}"></div>
+      <div class="col-md-3"><label class="form-label">{{ core_e(core__('seopro.sitemap_per_file')) }}</label><input class="form-control" type="number" name="per_file" value="{{ s['seopro.sitemap.per_file']|default(10000) }}"></div>
+      <div class="col-md-3"><label class="form-label">{{ core_e(core__('seopro.sitemap_min_replies')) }}</label><input class="form-control" type="number" min="0" name="topics_min_replies" value="{{ s['seopro.sitemap.topics_min_replies']|default(0) }}"></div>
+      <div class="col-md-3"><label class="form-label">{{ core_e(core__('seopro.sitemap_profile_min')) }}</label><input class="form-control" type="number" min="0" name="profile_min_posts" value="{{ s['seopro.sitemap.profile_min_posts']|default(5) }}"></div>
+    </div>
+    <table class="table table-sm"><thead><tr><th>{{ core_e(core__('seopro.col_target')) }}</th><th>priority</th><th>changefreq</th></tr></thead><tbody>
+      {% for t in allTypes %}<tr><td>{{ core_e(core__('seopro.smtype_' ~ t)) }}</td><td><input class="form-control form-control-sm" name="prio_{{ t }}" value="{{ s['seopro.sitemap.default_priority.' ~ t]|default('') }}" style="width:90px"></td>
+        <td><select class="form-select form-select-sm" name="freq_{{ t }}" style="width:130px"><option value="">—</option>{% for f in ['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never'] %}<option {{ s['seopro.sitemap.default_changefreq.' ~ t]|default('') == f ? 'selected' : '' }}>{{ f }}</option>{% endfor %}</select></td></tr>{% endfor %}
+    </tbody></table>
+    <div class="d-flex gap-2"><button class="btn btn-primary" type="submit" {{ canManage ? '' : 'disabled' }}>{{ core_e(core__('seopro.save')) }}</button><button class="btn btn-outline-secondary" type="submit" name="rebuild" value="1" {{ canManage ? '' : 'disabled' }}>{{ core_e(core__('seopro.sitemap_rebuild')) }}</button></div>
+  </div></form>
+  <div class="card shadow-sm"><div class="card-header fw-semibold">{{ core_e(core__('seopro.sitemap_files')) }}</div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>{{ core_e(core__('seopro.col_file')) }}</th><th>URL</th><th>{{ core_e(core__('seopro.col_size')) }}</th><th>{{ core_e(core__('seopro.col_date')) }}</th></tr></thead><tbody>
+    {% for f in files %}<tr><td><a href="{{ core_url(f.name) }}" target="_blank">{{ f.name }}</a></td><td>{{ f.urls }}</td><td>{{ (f.size / 1024)|number_format(1) }} KB</td><td>{{ f.at }}</td></tr>{% else %}<tr><td colspan="4" class="text-center text-muted py-3">—</td></tr>{% endfor %}
+  </tbody></table></div></div>
+</div>
+{% endblock %}

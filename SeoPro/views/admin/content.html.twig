@@ -1,0 +1,20 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@SeoPro/admin/_nav.html.twig' %}
+  <div class="card shadow-sm mb-3"><div class="card-body">
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-end">
+      <div><label class="form-label mb-0">{{ core_e(core__('seopro.content_type')) }}</label><select class="form-select form-select-sm" name="type" onchange="this.form.submit()">{% for t in types %}<option value="{{ t }}" {{ t == type ? 'selected' : '' }}>{{ core_e(core__('seopro.ctype_' ~ t)) }}</option>{% endfor %}</select></div>
+      {% if type != 'static' %}<div><label class="form-label mb-0">{{ core_e(core__('seopro.content_search')) }}</label><input class="form-control form-control-sm" name="q" value="{{ q }}"></div><button class="btn btn-sm btn-primary">{{ core_e(core__('seopro.search')) }}</button>{% endif %}
+    </form>
+  </div></div>
+  <div class="card shadow-sm"><div class="table-responsive"><table class="table table-vcenter mb-0">
+    <thead><tr><th>{{ core_e(core__('seopro.col_target')) }}</th><th>{{ core_e(core__('seopro.col_override')) }}</th><th></th></tr></thead>
+    <tbody>
+    {% for i in items %}
+      <tr><td>{{ core_e(i.name) }} <small class="text-muted">#{{ i.key }}</small></td><td>{% if has[i.key] is defined %}<span class="seo-badge own">{{ core_e(core__('seopro.row_own')) }}</span>{% else %}<span class="seo-badge">—</span>{% endif %}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ core_url(adminPath ~ '/seo/content/' ~ type ~ '/' ~ i.key) }}">{{ core_e(core__('seopro.edit')) }}</a></td></tr>
+    {% else %}<tr><td colspan="3" class="text-center text-muted py-4">—</td></tr>{% endfor %}
+    </tbody></table></div></div>
+</div>
+{% endblock %}

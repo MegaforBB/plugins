@@ -1,0 +1,79 @@
+{% extends "base.html.twig" %}
+{% block head_extra %}<link rel="stylesheet" href="{{ core_url('vitrin/varlik/stil') }}?v={{ scAssetVer }}"><script>document.documentElement.classList.add('sc-js')</script>{% endblock %}
+
+{% block content %}
+{% set isTheme = filters.type == 'theme' %}
+<div class="sc-wrap">
+  <header class="sc-top">
+    <div><h1>{{ core_e(core__('showcase.page_title')) }}</h1><span class="sc-muted">{{ core_e(core__('showcase.page_desc')) }}</span></div>
+    <a class="sc-btn sc-btn--primary" href="{{ user ? core_url('vitrin/yeni') : core_url('login') }}">{{ core_e(core__('showcase.share_btn')) }}</a>
+  </header>
+
+  <nav class="sc-tabs" aria-label="{{ core_e(core__('showcase.types')) }}">
+    {% for t in ['plugin', 'theme', 'core'] %}
+      <a href="{{ core_url('vitrin') }}?type={{ t }}{{ filters.q ? '&q=' ~ filters.q|url_encode : '' }}" {{ filters.type == t ? 'aria-current="page"' : '' }}>{{ core_e(core__('showcase.tab_' ~ t)) }} ({{ counts[t]|default(0) }})</a>
+    {% endfor %}
+  </nav>
+
+  <form method="get" action="{{ core_url('vitrin') }}" class="sc-filter" role="search">
+    <input type="hidden" name="type" value="{{ filters.type }}">
+    <input class="sc-input" type="search" name="q" value="{{ filters.q }}" placeholder="{{ core_e(core__('showcase.search_ph')) }}" aria-label="{{ core_e(core__('showcase.search_ph')) }}">
+    <select class="sc-select" name="category" aria-label="{{ core_e(core__('showcase.category')) }}">
+      <option value="">{{ core_e(core__('showcase.all_categories')) }}</option>
+      {% for c in categories %}{% if c.type is null or c.type == filters.type %}<option value="{{ c.slug }}" {{ filters.category == c.slug ? 'selected' : '' }}>{{ core_e(c.name) }}</option>{% endif %}{% endfor %}
+    </select>
+    <select class="sc-select" name="price" aria-label="{{ core_e(core__('showcase.price')) }}">
+      <option value="">{{ core_e(core__('showcase.price_any')) }}</option>
+      <option value="free" {{ filters.price == 'free' ? 'selected' : '' }}>{{ core_e(core__('showcase.free')) }}</option>
+      <option value="paid" {{ filters.price == 'paid' ? 'selected' : '' }}>{{ core_e(core__('showcase.paid')) }}</option>
+    </select>
+    <select class="sc-select" name="sort" aria-label="{{ core_e(core__('showcase.sort')) }}">
+      {% for s in ['popular', 'new', 'downloads', 'rating', 'free', 'paid'] %}<option value="{{ s }}" {{ filters.sort == s ? 'selected' : '' }}>{{ core_e(core__('showcase.sort_' ~ s)) }}</option>{% endfor %}
+    </select>
+    <button class="sc-btn sc-btn--primary" type="submit">{{ core_e(core__('common.search_btn')) }}</button>
+    {% if filters.q or filters.category or filters.price %}<a href="{{ core_url('vitrin') }}?type={{ filters.type }}">{{ core_e(core__('showcase.clear')) }}</a>{% endif %}
+  </form>
+
+  <div class="sc-layout">
+    <main class="sc-main">
+      <div class="sc-sum">{{ core_e(core__('showcase.result_sum', {count: pagination.total, tab: core__('showcase.tab_' ~ filters.type)|lower, sort: core__('showcase.sort_' ~ filters.sort)})) }}</div>
+
+      {% if items|length == 0 %}
+        {% if counts[filters.type]|default(0) == 0 and not filters.q and not filters.category and not filters.price %}
+          <div class="sc-empty"><strong>{{ core_e(core__('showcase.empty_tab_title', {tab: core__('showcase.tab_' ~ filters.type)|lower})) }}</strong>{{ core_e(core__('showcase.empty_first')) }} <a href="{{ user ? core_url('vitrin/yeni') : core_url('login') }}">{{ core_e(core__('showcase.share_btn')) }}</a></div>
+        {% else %}
+          <div class="sc-empty"><strong>{{ core_e(core__('showcase.empty_filtered_title')) }}</strong>
+            {% if filters.q %}{{ core_e(core__('showcase.search_ph')) }}: {{ core_e(filters.q) }} · {% endif %}<a href="{{ core_url('vitrin') }}?type={{ filters.type }}">{{ core_e(core__('showcase.clear_all')) }}</a></div>
+        {% endif %}
+      {% elseif isTheme %}
+        <div class="sc-tiles">{% for item in items %}{% include '@Showcase/frontend/partials/tile.html.twig' %}{% endfor %}</div>
+      {% else %}
+        <div class="sc-rows">
+          <div class="sc-row sc-row--head" aria-hidden="true"><span></span><span>{{ core_e(core__('showcase.col_source')) }}</span><span>{{ core_e(core__('showcase.col_downloads')) }}</span><span>{{ core_e(core__('showcase.col_rating')) }}</span><span>{{ core_e(core__('showcase.col_price')) }}</span></div>
+          {% for item in items %}{% include '@Showcase/frontend/partials/row.html.twig' %}{% endfor %}
+        </div>
+      {% endif %}
+
+      {% if pagination.last > 1 %}
+        {% set pg = pagination.page %}{% set lastp = pagination.last %}
+        <nav class="sc-pager" aria-label="{{ core_e(core__('showcase.pages')) }}">
+          {% set shown = [] %}
+          {% for p in 1..lastp %}
+            {% if p == 1 or p == lastp or (p >= pg - 1 and p <= pg + 1) %}
+              {% if shown|length and (p - shown|last) > 1 %}<span aria-hidden="true">…</span>{% endif %}
+              {% if p == pg %}<span aria-current="page">{{ p }}</span>{% else %}<a href="{{ core_url('vitrin') }}?{{ qs }}{{ qs ? '&' : '' }}page={{ p }}">{{ p }}</a>{% endif %}
+              {% set shown = shown|merge([p]) %}
+            {% endif %}
+          {% endfor %}
+        </nav>
+      {% endif %}
+    </main>
+
+    <aside class="sc-aside" aria-label="{{ core_e(core__('showcase.widgets')) }}">
+      {% include '@Showcase/frontend/partials/widgets.html.twig' %}
+    </aside>
+  </div>
+</div>
+<script src="{{ core_url('vitrin/varlik/betik') }}?v={{ scAssetVer }}"></script>
+{% endblock %}
+

@@ -1,0 +1,24 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@SeoPro/admin/_nav.html.twig' with { tab: 'audit' } %}
+  <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+    <div class="seo-stat"><span class="text-muted">{{ core_e(core__('seopro.stat_score')) }}</span><b>{{ score }}</b><small class="text-muted">{{ at ?: '-' }} · {{ total }} URL</small></div>
+    <form method="post" action="{{ core_url(adminPath ~ '/seo/audit/run') }}">{{ core_csrf_field('seopro_admin')|raw }}<button class="btn btn-primary" {{ canManage ? '' : 'disabled' }}>{{ core_e(core__('seopro.audit_run')) }}</button></form>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-sm {{ issue == '' ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ core_url(adminPath ~ '/seo/audit') }}">{{ core_e(core__('seopro.type_all')) }}</a>
+    {% for c, n in counts %}<a class="btn btn-sm {{ issue == c ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ core_url(adminPath ~ '/seo/audit?issue=' ~ c) }}">{{ core_e(core__('seopro.issue_' ~ c)) }} <span class="badge bg-secondary">{{ n }}</span></a>{% endfor %}
+  </div>
+  <div class="card shadow-sm"><div class="table-responsive"><table class="table table-vcenter mb-0">
+    <thead><tr><th>{{ core_e(core__('seopro.score')) }}</th><th>URL</th><th>{{ core_e(core__('seopro.col_type')) }}</th><th>{{ core_e(core__('seopro.issues')) }}</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      {% set iss = r.issues|json_decode_array %}
+      <tr><td><span class="seo-badge {{ r.score >= 85 ? 'ok' : (r.score >= 60 ? '' : 'bad') }}">{{ r.score }}</span></td><td><a href="{{ core_url(r.url|trim('/')) }}" target="_blank">{{ core_e(r.url) }}</a></td><td>{{ r.url_type }}</td>
+        <td>{% for i in iss %}<span class="seo-badge {{ i.sev == 'bad' ? 'bad' : '' }}">{{ core_e(core__('seopro.issue_' ~ i.code)) }}</span> {% endfor %}</td>
+        <td class="text-end">{% if r.url_type == 'forum' %}<a class="btn btn-sm btn-outline-primary" href="{{ core_url(adminPath ~ '/seo/forums/forum/' ~ r.content_id) }}">{{ core_e(core__('seopro.fix')) }}</a>{% elseif r.url_type in ['topic', 'article', 'page'] %}<a class="btn btn-sm btn-outline-primary" href="{{ core_url(adminPath ~ '/seo/content/' ~ r.url_type ~ '/' ~ r.content_id) }}">{{ core_e(core__('seopro.fix')) }}</a>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="5" class="text-center text-muted py-4">{{ core_e(core__('seopro.audit_empty')) }}</td></tr>{% endfor %}
+    </tbody></table></div></div>
+</div>
+{% endblock %}

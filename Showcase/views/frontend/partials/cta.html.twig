@@ -1,0 +1,72 @@
+{# İndirme / satın alma kutusu. gate.need durumuna göre tek blok. Birincil eylem her durumda tek ve nettir. #}
+{% set need = gate.need %}
+{% set paid = item.price_cents > 0 %}
+{% set extDl = latest and latest.download_url and not latest.file_stored %}
+{% set buyHost = item.external_url ? item.external_url|replace({'https://': '', 'http://': ''})|split('/')|first : '' %}
+<section class="sc-cta" id="indir" aria-labelledby="sc-cta-t">
+  {% if latest and need in ['ready', 'owner'] %}
+    <div class="sc-cta__ver">v{{ core_e(latest.version) }}{% if latest.file_size %} · {{ (latest.file_size / 1048576)|number_format(2, ',', '.') }} MB{% endif %}</div>
+  {% endif %}
+
+  {% if need == 'unavailable' %}
+    <h3 id="sc-cta-t">{{ core_e(core__('showcase.gate_unavailable')) }}</h3>
+
+  {% elseif need == 'ready' or need == 'owner' %}
+    <h3 id="sc-cta-t">{% if need == 'owner' %}{{ core_e(core__('showcase.cta_owner')) }}{% elseif paid %}<span style="color:var(--sc-ok)">{{ core_e(core__('showcase.bought')) }}</span>{% else %}{{ core_e(core__('showcase.cta_ready')) }}{% endif %}</h3>
+    {% if latest %}
+      <a class="sc-btn sc-btn--primary sc-btn--block" data-sc-download href="{{ core_url('vitrin/' ~ item.slug ~ '/indir/' ~ latest.id) }}">{{ core_e(core__('showcase.download')) }}{{ extDl ? ' ↗' : '' }}</a>
+      {% if extDl %}<div class="sc-small sc-muted">{{ core_e(core__('showcase.external_dl_note')) }}</div>{% endif %}
+      {% if latest.file_sha256 %}<div class="sc-small sc-muted">SHA-256: <span class="sc-hash">{{ core_e(latest.file_sha256|slice(0, 16)) }}…</span> <button type="button" class="sc-linkbtn" data-sc-copy="{{ core_e(latest.file_sha256) }}" data-done="{{ core_e(core__('showcase.copied')) }}" aria-live="polite">{{ core_e(core__('showcase.copy')) }}</button></div>{% endif %}
+    {% endif %}
+    {% if need == 'owner' %}<div class="sc-small"><a href="{{ core_url('vitrin/' ~ item.slug ~ '/duzenle') }}">{{ core_e(core__('showcase.edit')) }}</a> · <a href="{{ core_url('vitrin/' ~ item.slug ~ '/surum') }}">{{ core_e(core__('showcase.add_version')) }}</a></div>{% endif %}
+
+  {% elseif need == 'login' %}
+    <h3 id="sc-cta-t">{{ core_e(core__('showcase.cta_login')) }}</h3>
+    {% if paid %}<div class="sc-price">{{ core_e(item.priceLabel) }}</div>{% endif %}
+    <a class="sc-btn sc-btn--primary sc-btn--block" href="{{ core_url('login') }}?return={{ core_url('vitrin/' ~ item.slug)|url_encode }}">{{ core_e(core__('common.login')) }}</a>
+    <div class="sc-small"><a href="{{ core_url('register') }}">{{ core_e(core__('common.register')) }}</a></div>
+
+  {% elseif need == 'denied' %}
+    <h3 id="sc-cta-t">{{ core_e(core__('showcase.gate_denied')) }}</h3>
+
+  {% elseif need in ['react', 'comment', 'either'] %}
+    <h3 id="sc-cta-t">{{ core_e(core__('showcase.cta_conditions')) }}</h3>
+    <ul class="sc-checks">
+      {% if need != 'comment' %}<li><span class="no">○</span> {{ core_e(core__(need == 'either' ? 'showcase.cond_either' : 'showcase.cond_react')) }}</li>{% endif %}
+      {% if need == 'comment' %}<li><span class="no">○</span> {{ core_e(core__('showcase.cond_comment', {min: minComment})) }}</li>{% endif %}
+    </ul>
+    {% if need != 'comment' %}{% include '@Showcase/frontend/partials/reactions.html.twig' with { interactive: true } %}{% endif %}
+    {% if need != 'react' %}<a class="sc-linkbtn" href="#yorumlar">{{ core_e(core__('showcase.write_review')) }}</a>{% endif %}
+    <span class="sc-btn sc-btn--block" aria-disabled="true">{{ core_e(core__('showcase.download')) }}</span>
+    <div class="sc-small sc-muted">{{ core_e(core__('showcase.opens_when_done')) }}</div>
+
+  {% elseif need == 'purchase' %}
+    <h3 id="sc-cta-t">{{ core_e(core__('showcase.cta_buy')) }}</h3>
+    <div><div class="sc-price">{{ core_e(item.priceLabel) }}</div><div class="sc-small sc-muted">{{ core_e(core__('showcase.paid_once')) }}</div></div>
+    {% if item.purchase_mode == 'points' %}
+      <form method="post" action="{{ core_url('vitrin/' ~ item.slug ~ '/satin-al') }}">{{ core_csrf_field('showcase')|raw }}
+        <button class="sc-btn sc-btn--primary sc-btn--block" type="submit" {{ points < item.price_cents ? 'aria-disabled="true"' : '' }}>{{ core_e(core__('showcase.buy')) }} — {{ core_e(item.priceLabel) }}</button></form>
+      <div class="sc-small {{ points < item.price_cents ? '' : 'sc-muted' }}" {{ points < item.price_cents ? 'style="color:var(--sc-bad)"' : '' }}>{{ core_e(core__('showcase.your_points', {points: points})) }}{% if points < item.price_cents %} — {{ core_e(core__('showcase.buy_err_funds')) }}{% endif %}</div>
+    {% else %}
+      {% if item.external_url %}
+        <a class="sc-btn sc-btn--primary sc-btn--block" href="{{ core_e(item.external_url) }}" target="_blank" rel="nofollow noopener noreferrer">{{ core_e(core__('showcase.buy')) }} — {{ core_e(buyHost) }} ↗</a>
+        <div class="sc-small sc-muted">{{ core_e(core__('showcase.external_note')) }}</div>
+      {% endif %}
+      {% if item.seller_note %}<div class="sc-alert" style="white-space:pre-line">{{ core_e(item.seller_note) }}</div>{% endif %}
+      {# Ödeme dışarıda/manuel yapıldıysa sipariş bildirimi: bağlantı yoksa form doğrudan açıktır, böylece "Satın al" her zaman bir yere götürür. #}
+      <details id="siparis" {{ item.external_url ? '' : 'open' }}>
+        <summary>{{ core_e(core__(item.external_url ? 'showcase.order_notify' : 'showcase.order_place')) }}</summary>
+        <form method="post" action="{{ core_url('vitrin/' ~ item.slug ~ '/satin-al') }}" class="sc-field">
+          {{ core_csrf_field('showcase')|raw }}
+          <label for="sc-note">{{ core_e(core__('showcase.order_note')) }}</label>
+          <textarea id="sc-note" class="sc-textarea" name="note" maxlength="500" style="min-height:70px"></textarea>
+          <button class="sc-btn {{ item.external_url ? '' : 'sc-btn--primary sc-btn--block' }}" type="submit">{{ core_e(core__('showcase.order_send')) }}</button>
+        </form>
+      </details>
+    {% endif %}
+
+  {% elseif need == 'pending_order' %}
+    <h3 id="sc-cta-t" style="color:var(--sc-warn)">{{ core_e(core__('showcase.order_pending_title')) }}</h3>
+    <div class="sc-small sc-muted">{{ core_e(core__('showcase.order_pending_hint')) }}</div>
+  {% endif %}
+</section>

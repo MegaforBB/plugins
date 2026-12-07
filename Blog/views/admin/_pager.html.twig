@@ -1,0 +1,10 @@
+{# pagination, base, qs #}
+{% if pagination.last > 1 %}
+  <nav class="d-flex gap-1 flex-wrap p-3" aria-label="pages">
+    {% for n in 1..pagination.last %}
+      {% if n == 1 or n == pagination.last or (n >= pagination.page - 2 and n <= pagination.page + 2) %}
+        <a class="btn btn-sm {{ n == pagination.page ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ base }}?{{ qs }}{{ qs ? '&' : '' }}page={{ n }}">{{ n }}</a>
+      {% endif %}
+    {% endfor %}
+  </nav>
+{% endif %}

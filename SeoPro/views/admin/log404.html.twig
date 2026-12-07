@@ -1,0 +1,24 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@SeoPro/admin/_nav.html.twig' with { tab: 'log404' } %}
+  <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+    <a class="btn btn-sm {{ sort == 'hit_count' ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ core_url(adminPath ~ '/seo/404') }}">{{ core_e(core__('seopro.log_by_hits')) }}</a>
+    <a class="btn btn-sm {{ sort == 'last_seen_at' ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ core_url(adminPath ~ '/seo/404?sort=new') }}">{{ core_e(core__('seopro.log_by_new')) }}</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ core_url(adminPath ~ '/seo/404?nobots=1') }}">{{ core_e(core__('seopro.log_no_bots')) }}</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ core_url(adminPath ~ '/seo/404?ref=1') }}">{{ core_e(core__('seopro.log_with_ref')) }}</a>
+    <form method="post" action="{{ core_url(adminPath ~ '/seo/404/clear') }}" class="ms-auto" data-confirm="{{ core__('seopro.confirm_delete')|e('html_attr') }}">{{ core_csrf_field('seopro_admin')|raw }}<button class="btn btn-sm btn-outline-danger" {{ canManage ? '' : 'disabled' }}>{{ core_e(core__('seopro.log_clear')) }}</button></form>
+  </div>
+  <div class="card shadow-sm"><div class="table-responsive"><table class="table table-vcenter mb-0">
+    <thead><tr><th>{{ core_e(core__('seopro.log_path')) }}</th><th>{{ core_e(core__('seopro.red_hits')) }}</th><th>Bot</th><th>{{ core_e(core__('seopro.log_ref')) }}</th><th>{{ core_e(core__('seopro.col_date')) }}</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><td><code>{{ core_e(r.path) }}</code></td><td>{{ r.hit_count }}</td><td>{{ r.bot_hits }}</td><td class="text-truncate" style="max-width:220px">{{ core_e(r.referrer|default('')) }}</td><td>{{ r.last_seen_at }}</td>
+        <td class="text-end"><div class="d-flex gap-1 justify-content-end">
+          <form method="post" action="{{ core_url(adminPath ~ '/seo/404/' ~ r.id ~ '/redirect') }}" class="d-flex gap-1">{{ core_csrf_field('seopro_admin')|raw }}<input class="form-control form-control-sm" name="target" placeholder="/yeni-adres" style="width:150px" required><button class="btn btn-sm btn-primary" {{ canManage ? '' : 'disabled' }}>301</button></form>
+          <form method="post" action="{{ core_url(adminPath ~ '/seo/404/' ~ r.id ~ '/ignore') }}">{{ core_csrf_field('seopro_admin')|raw }}<button class="btn btn-sm btn-outline-secondary" {{ canManage ? '' : 'disabled' }}>{{ core_e(core__('seopro.log_ignore')) }}</button></form>
+        </div></td></tr>
+    {% else %}<tr><td colspan="6" class="text-center text-muted py-4">{{ core_e(core__('seopro.log_empty')) }}</td></tr>{% endfor %}
+    </tbody></table></div></div>
+</div>
+{% endblock %}

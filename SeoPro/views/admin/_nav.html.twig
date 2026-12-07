@@ -1,0 +1,7 @@
+<style>{{ source('@SeoPro/seo.css')|raw }}</style>
+{% if staging %}<div class="alert alert-warning py-2 mb-2"><i class="ti ti-alert-triangle"></i> {{ core_e(core__('seopro.staging_notice')) }}</div>{% endif %}
+<div class="mb-3 d-flex flex-wrap gap-2">
+  {% for t, u in {general: '', templates: '/templates', forums: '/forums', content: '/content', sitemap: '/sitemap', robots: '/robots', redirects: '/redirects', log404: '/404', audit: '/audit', import: '/import', tools: '/tools'} %}
+    <a class="btn btn-sm {{ tab == t ? 'btn-primary' : 'btn-outline-primary' }}" href="{{ core_url(adminPath ~ '/seo' ~ u) }}">{{ core_e(core__('seopro.tab_' ~ t)) }}</a>
+  {% endfor %}
+</div>

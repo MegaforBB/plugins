@@ -1,0 +1,83 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@Showcase/admin/_nav.html.twig' with { tab: 'settings' } %}
+  <div class="card shadow-sm"><div class="card-body">
+    <form method="post" action="{{ core_url(adminPath ~ '/vitrin/settings') }}" class="d-grid gap-3" style="max-width:720px">
+      {{ core_csrf_field('showcase_admin')|raw }}
+      <h4 class="mb-0">{{ core_e(core__('showcase.set_general')) }}</h4>
+      <div class="p-3 border rounded"><label class="form-check form-switch"><input class="form-check-input" type="checkbox" name="module_enabled" {{ s.module_enabled|default('1') == '1' ? 'checked' : '' }}><span class="form-check-label fw-semibold">{{ core_e(core__('showcase.set_enabled')) }}</span></label></div>
+      <label class="form-check"><input class="form-check-input" type="checkbox" name="require_approval" {{ s.require_approval|default('1') == '1' ? 'checked' : '' }}><span class="form-check-label">{{ core_e(core__('showcase.set_approval')) }}</span></label>
+      <div class="row g-2">
+        {% for k in ['per_page', 'comment_min_len', 'min_shots', 'max_shots'] %}<div class="col-md-3"><label class="form-label">{{ core_e(core__('showcase.set_' ~ k)) }}</label><input class="form-control" type="number" min="0" name="{{ k }}" value="{{ s[k]|default(0) }}"></div>{% endfor %}
+      </div>
+
+      <div class="row g-2"><div class="col-md-4"><label class="form-label">{{ core_e(core__('showcase.set_default_tab')) }}</label>
+        <select class="form-select" name="default_tab">{% for t in ['plugin', 'theme', 'core'] %}<option value="{{ t }}" {{ s.default_tab|default('plugin') == t ? 'selected' : '' }}>{{ core_e(core__('showcase.tab_' ~ t)) }}</option>{% endfor %}</select></div></div>
+
+      <h4 class="mb-0">{{ core_e(core__('showcase.set_widgets')) }}</h4>
+      <p class="text-muted mb-0">{{ core_e(core__('showcase.set_widgets_hint')) }}</p>
+      <table class="table table-sm align-middle" id="sc-wsort"><thead><tr><th style="width:90px">{{ core_e(core__('showcase.set_w_order')) }}</th><th>{{ core_e(core__('showcase.set_w_widget')) }}</th><th>{{ core_e(core__('showcase.set_w_on')) }}</th><th>{{ core_e(core__('showcase.set_w_n')) }}</th></tr></thead><tbody>
+        {% for k, c in wcfg|sort((a, b) => a.order <=> b.order) %}
+        <tr draggable="true" data-w="{{ k }}">
+          <td class="text-nowrap">
+            <span class="text-muted" style="cursor:grab" title="{{ core_e(core__('showcase.set_w_drag')) }}" aria-hidden="true">&#9776;</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-move="-1" aria-label="{{ core_e(core__('showcase.set_w_up')) }}">&#9650;</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-move="1" aria-label="{{ core_e(core__('showcase.set_w_down')) }}">&#9660;</button>
+            <input type="hidden" name="w_{{ k }}_o" value="{{ c.order }}">
+          </td>
+          <td>{{ core_e(core__('showcase.w_' ~ k)) }}</td>
+          <td><input class="form-check-input" type="checkbox" name="w_{{ k }}_on" {{ c.on ? 'checked' : '' }}></td>
+          <td><input class="form-control form-control-sm" type="number" min="1" max="20" name="w_{{ k }}_n" value="{{ c.n }}" style="width:80px" {{ k in ['categories', 'stats'] ? 'disabled' : '' }}></td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+      <script>
+      (function () {
+        var tb = document.querySelector('#sc-wsort tbody');
+        if (!tb) { return; }
+        var drag = null;
+        function renum() {
+          Array.prototype.forEach.call(tb.rows, function (r, i) { r.querySelector('input[type=hidden]').value = (i + 1) * 10; });
+        }
+        tb.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-move]');
+          if (!b) { return; }
+          var row = b.closest('tr'), d = parseInt(b.dataset.move, 10);
+          if (d < 0 && row.previousElementSibling) { tb.insertBefore(row, row.previousElementSibling); }
+          if (d > 0 && row.nextElementSibling) { tb.insertBefore(row.nextElementSibling, row); }
+          renum();
+        });
+        tb.addEventListener('dragstart', function (e) { drag = e.target.closest('tr'); if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); } });
+        tb.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          var over = e.target.closest('tr');
+          if (!drag || !over || over === drag) { return; }
+          var after = e.clientY > over.getBoundingClientRect().top + over.offsetHeight / 2;
+          tb.insertBefore(drag, after ? over.nextElementSibling : over);
+        });
+        tb.addEventListener('drop', function (e) { e.preventDefault(); renum(); });
+        tb.addEventListener('dragend', function () { drag = null; renum(); });
+        renum();
+      })();
+      </script>
+
+      <h4 class="mb-0">{{ core_e(core__('showcase.set_upload')) }}</h4>
+      <div class="row g-2">
+        {% for k in ['max_file_mb', 'max_cover_mb'] %}<div class="col-md-3"><label class="form-label">{{ core_e(core__('showcase.set_' ~ k)) }}</label><input class="form-control" type="number" min="1" name="{{ k }}" value="{{ s[k]|default(1) }}"></div>{% endfor %}
+      </div>
+      <div class="alert alert-info mb-0">PHP: upload_max_filesize = <strong>{{ phpUpload }}</strong>, post_max_size = <strong>{{ phpPost }}</strong>. {{ core_e(core__('showcase.set_php_note')) }}</div>
+
+      <h4 class="mb-0">{{ core_e(core__('showcase.set_commerce')) }}</h4>
+      {% for k in ['points_enabled', 'manual_enabled', 'external_enabled'] %}<label class="form-check"><input class="form-check-input" type="checkbox" name="{{ k }}" {{ s[k]|default('1') == '1' ? 'checked' : '' }}><span class="form-check-label">{{ core_e(core__('showcase.set_' ~ k)) }}</span></label>{% endfor %}
+      <div class="row g-2"><div class="col-md-4"><label class="form-label">{{ core_e(core__('showcase.set_commission_bps')) }}</label><input class="form-control" type="number" min="0" max="10000" name="commission_bps" value="{{ s.commission_bps|default(0) }}"></div></div>
+
+      <h4 class="mb-0">{{ core_e(core__('showcase.set_limits')) }}</h4>
+      <div class="row g-2">
+        {% for k in ['submit_per_day', 'review_per_hour', 'download_per_min'] %}<div class="col-md-4"><label class="form-label">{{ core_e(core__('showcase.set_' ~ k)) }}</label><input class="form-control" type="number" min="0" name="{{ k }}" value="{{ s[k]|default(0) }}"></div>{% endfor %}
+      </div>
+      <div><button class="btn btn-primary" type="submit">{{ core_e(core__('showcase.save')) }}</button></div>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

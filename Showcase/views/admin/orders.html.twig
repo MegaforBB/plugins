@@ -1,0 +1,16 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@Showcase/admin/_nav.html.twig' with { tab: 'orders' } %}
+  <div class="card shadow-sm"><div class="table-responsive"><table class="table table-vcenter mb-0">
+    <thead><tr><th>#</th><th>{{ core_e(core__('showcase.f_title')) }}</th><th>{{ core_e(core__('showcase.buyer')) }}</th><th>{{ core_e(core__('showcase.f_price')) }}</th><th>{{ core_e(core__('showcase.purchase_mode')) }}</th><th>{{ core_e(core__('showcase.admin_status')) }}</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr><td>{{ o.id }}</td><td>{{ core_e(o.item.title|default('-')) }}</td><td>{{ core_e(o.buyer.username|default('-')) }}</td>
+        <td>{{ o.price_cents }} {{ o.currency == 'POINTS' ? core__('showcase.points') : o.currency }}{% if o.commission_cents %} <small class="text-muted">(−{{ o.commission_cents }})</small>{% endif %}</td>
+        <td>{{ o.mode }}</td><td>{{ core_e(core__('showcase.order_' ~ o.status)) }}</td>
+        <td>{% if o.status == 'paid' %}<form method="post" action="{{ core_url(adminPath ~ '/vitrin/orders/' ~ o.id ~ '/refund') }}" data-confirm="{{ core__('showcase.confirm_refund')|e('html_attr') }}">{{ core_csrf_field('showcase_admin')|raw }}<button class="btn btn-sm btn-outline-danger">{{ core_e(core__('showcase.refund')) }}</button></form>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="7" class="text-center text-muted py-4">—</td></tr>{% endfor %}
+    </tbody></table></div></div>
+</div>
+{% endblock %}

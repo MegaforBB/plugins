@@ -1,0 +1,198 @@
+{% extends "base.html.twig" %}
+{% import '@Showcase/frontend/partials/_m.html.twig' as m %}
+{% block head_extra %}<link rel="stylesheet" href="{{ core_url('vitrin/varlik/stil') }}?v={{ scAssetVer }}"><script>document.documentElement.classList.add('sc-js')</script>{% endblock %}
+
+{% block content %}
+{% set shots = item.screenshots %}
+{% set imgs = [] %}
+{% if item.cover_path %}{% set imgs = imgs|merge([item.cover_path]) %}{% endif %}
+{% for s in shots %}{% set imgs = imgs|merge([s.path]) %}{% endfor %}
+<div class="sc-wrap">
+  <nav class="sc-crumb" aria-label="breadcrumb"><a href="{{ core_url('vitrin') }}">{{ core_e(core__('showcase.nav_label')) }}</a> / <a href="{{ core_url('vitrin') }}?type={{ item.type }}">{{ core_e(core__('showcase.tab_' ~ item.type)) }}</a> / {{ core_e(item.title) }}</nav>
+
+  {% if item.status != 'published' %}
+    <div class="sc-alert {{ item.status == 'rejected' ? 'sc-alert--bad' : 'sc-alert--warn' }}" role="status">
+      <strong class="sc-st sc-st--{{ item.status }}">{{ core_e(core__('showcase.status_' ~ item.status)) }}</strong>
+      {% if item.reject_reason %}— {{ core_e(core__('showcase.reject_reason')) }}: {{ core_e(item.reject_reason) }}{% else %}— {{ core_e(core__('showcase.status_hint_' ~ item.status)) }}{% endif %}
+    </div>
+  {% endif %}
+
+  <header class="sc-title-band">
+    {% if not imgs %}{% include '@Showcase/frontend/partials/cover.html.twig' with { item: item, size: 'hero' } %}{% endif %}
+    <div>
+      <h1>{{ core_e(item.title) }}</h1>
+      <p>{{ core_e(item.summary) }}</p>
+      <div class="sc-meta">
+        {{ core_e(core__('showcase.tab_' ~ item.type)) }}{% if item.category %} › {{ core_e(item.category.name) }}{% endif %}
+        · {{ core_e(core__('showcase.author')) }}: <a href="{{ core_url('vitrin/kullanici/' ~ item.user.username) }}">{{ core_e(item.user.username|default('-')) }}</a>
+        {% if latest %}· {{ core_e(core__('showcase.version')) }} {{ core_e(latest.version) }} · {{ core_e(core__('showcase.updated_on')) }} {{ latest.created_at ? latest.created_at|date('d.m.Y') : '-' }}{% endif %}
+        {% if latest and (latest.compat_min or latest.compat_max) %}· {{ core_e(core__('showcase.compat_short')) }}: {{ core_e(m.compat(latest.compat_min, latest.compat_max)) }}{% endif %}
+        · {{ item.download_count|number_format(0, ',', '.') }} {{ core_e(core__('showcase.downloads_l')) }}
+        {% if item.review_count %}· {{ item.rating|number_format(1, ',', '.') }} / 5 ({{ core_e(core__('showcase.reviews_count', {count: item.review_count})) }}){% endif %}
+      </div>
+    </div>
+    {% if manage %}
+      <div class="sc-owner-links">
+        <a href="{{ core_url('vitrin/' ~ item.slug ~ '/duzenle') }}">{{ core_e(core__('showcase.edit')) }}</a>
+        <a href="{{ core_url('vitrin/' ~ item.slug ~ '/surum') }}">{{ core_e(core__('showcase.add_version')) }}</a>
+        {% if item.status in ['draft', 'rejected'] %}<form method="post" action="{{ core_url('vitrin/' ~ item.slug ~ '/gonder') }}">{{ core_csrf_field('showcase')|raw }}<button type="submit">{{ core_e(core__('showcase.submit_review')) }}</button></form>{% endif %}
+        <form method="post" action="{{ core_url('vitrin/' ~ item.slug ~ '/arsivle') }}" data-confirm="{{ core__('showcase.confirm_archive')|e('html_attr') }}">{{ core_csrf_field('showcase')|raw }}<button type="submit">{{ core_e(core__('showcase.archive')) }}</button></form>
+      </div>
+    {% endif %}
+  </header>
+
+  <div class="sc-detail">
+    <div class="sc-detail__main">
+      {% if imgs %}
+        <section data-sc="gallery" aria-label="{{ core_e(core__('showcase.gallery')) }}">
+          <button type="button" class="sc-gal__main" aria-label="{{ core_e(core__('showcase.zoom')) }}"><img src="{{ core_e(asset_url(imgs[0])) }}" alt="{{ core_e(item.title) }}" width="1280" height="800"></button>
+          {% if imgs|length > 1 %}
+            <div class="sc-thumbs">{% for im in imgs %}<button type="button" data-full="{{ core_e(asset_url(im)) }}" aria-label="{{ loop.index }}/{{ imgs|length }}" aria-current="{{ loop.first ? 'true' : 'false' }}"><img src="{{ core_e(asset_url(im)) }}" alt="" loading="lazy"></button>{% endfor %}</div>
+          {% endif %}
+          <dialog class="sc-lightbox" aria-label="{{ core_e(item.title) }}"><img src="" alt=""></dialog>
+        </section>
+      {% endif %}
+
+      {% if compatWarn %}<div class="sc-alert sc-alert--warn" role="status">{{ core_e(core__('showcase.compat_warn')) }}</div>{% endif %}
+
+      <div>
+        <nav class="sc-tabs" data-sc="tabs" aria-label="{{ core_e(item.title) }}">
+          <a href="#sc-desc" data-panel="sc-desc">{{ core_e(core__('showcase.tab_desc')) }}</a>
+          <a href="#sc-docs" data-panel="sc-docs">{{ core_e(core__('showcase.tab_docs')) }}</a>
+          <a href="#sc-vers" data-panel="sc-vers">{{ core_e(core__('showcase.tab_versions')) }} ({{ versions|length }})</a>
+          <a href="#yorumlar" data-panel="yorumlar">{{ core_e(core__('showcase.tab_reviews')) }} ({{ reviews|length }})</a>
+        </nav>
+
+        <section id="sc-desc" class="sc-tabpanel"><div class="sc-content">{{ descriptionHtml|raw }}</div></section>
+
+        <section id="sc-docs" class="sc-tabpanel">
+          {% if docsHtml %}<div class="sc-content">{{ docsHtml|raw }}</div>{% else %}<div class="sc-empty"><strong>{{ core_e(core__('showcase.no_docs')) }}</strong></div>{% endif %}
+        </section>
+
+        <section id="sc-vers" class="sc-tabpanel">
+          {% if versions|length %}
+          <table class="sc-vers">
+            <thead><tr><th>{{ core_e(core__('showcase.version')) }}</th><th>{{ core_e(core__('showcase.col_date')) }}</th><th>{{ core_e(core__('showcase.size')) }}</th><th>{{ core_e(core__('showcase.compat')) }}</th><th>{{ core_e(core__('showcase.downloads')) }}</th><th></th></tr></thead>
+            <tbody>
+            {% for v in versions %}
+              <tr>
+                <td><strong>{{ core_e(v.version) }}</strong>{% if latest and v.id == latest.id %} <span class="sc-muted">({{ core_e(core__('showcase.latest')) }})</span>{% endif %}{% if v.status != 'published' %} <span class="sc-st sc-st--{{ v.status }}">{{ core_e(core__('showcase.status_' ~ v.status)) }}</span>{% endif %}</td>
+                <td>{{ v.created_at ? v.created_at|date('d.m.Y') : '' }}</td>
+                <td>{% if v.file_size %}{{ (v.file_size / 1048576)|number_format(2, ',', '.') }} MB{% else %}↗{% endif %}</td>
+                <td>{{ m.compat(v.compat_min, v.compat_max) }}</td>
+                <td>{{ v.download_count }}</td>
+                <td>{% if gate.ok %}<a data-sc-download href="{{ core_url('vitrin/' ~ item.slug ~ '/indir/' ~ v.id) }}">{{ core_e(core__('showcase.download')) }}</a>{% endif %}
+                  {% if manage %}<form method="post" action="{{ core_url('vitrin/' ~ item.slug ~ '/surum/' ~ v.id ~ '/sil') }}" data-confirm="{{ core__('showcase.confirm_delete')|e('html_attr') }}" style="display:inline">{{ core_csrf_field('showcase')|raw }} <button class="sc-linkbtn" type="submit">{{ core_e(core__('showcase.delete')) }}</button></form>{% endif %}</td>
+              </tr>
+              <tr><td colspan="6" class="log">{{ core_e(v.changelog)|nl2br }}</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+          {% else %}<div class="sc-empty"><strong>{{ core_e(core__('showcase.no_versions')) }}</strong></div>{% endif %}
+        </section>
+
+        <section id="yorumlar" class="sc-tabpanel">
+          <div class="sc-rev-sum">
+            {% if item.review_count > 0 %}
+              <div><div class="big">{{ item.rating|number_format(1, ',', '.') }}</div><div class="sc-small sc-muted">{{ core_e(core__('showcase.reviews_count', {count: item.review_count})) }}</div></div>
+              <div class="sc-bars">
+                {% for n in [5, 4, 3, 2, 1] %}{% set c = ratingDist[n]|default(0) %}{% set pct = item.review_count ? (c * 100 / item.review_count)|round : 0 %}
+                  <div class="sc-bar" role="img" aria-label="{{ n }}: {{ c }} ({{ pct }}%)"><span>{{ n }}/5</span><i><b style="width:{{ pct }}%"></b></i><span>{{ c }}</span></div>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <div>{% include '@Showcase/frontend/partials/reactions.html.twig' with { interactive: (user and not isOwner and gate.need != 'login') } %}</div>
+          </div>
+
+          {% if user and not isOwner %}
+            <form method="post" action="{{ core_url('vitrin/' ~ item.slug ~ '/yorum') }}" class="sc-form" style="margin-bottom:var(--s5)">
+              {{ core_csrf_field('showcase')|raw }}
+              <fieldset class="sc-rate" style="border:0;padding:0"><legend class="sc-small" style="padding:0;font-weight:700">{{ core_e(core__('showcase.your_rating')) }}</legend>
+                {% for n in [1, 2, 3, 4, 5] %}<label><input type="radio" name="rating" value="{{ n }}" required> {{ n }}</label>{% endfor %}
+              </fieldset>
+              <div class="sc-field"><label for="sc-body">{{ core_e(core__('showcase.your_review')) }}</label>
+                <textarea id="sc-body" class="sc-textarea" name="body" required minlength="{{ minComment }}" maxlength="5000"></textarea>
+                <small>{{ core_e(core__('showcase.review_hint', {min: minComment})) }}{% if hasReview %} {{ core_e(core__('showcase.review_update_hint')) }}{% endif %}</small></div>
+              <div><button class="sc-btn sc-btn--primary" type="submit">{{ core_e(core__('showcase.review_send')) }}</button></div>
+            </form>
+          {% elseif not user %}
+            <p class="sc-alert"><a href="{{ core_url('login') }}?return={{ (core_url('vitrin/' ~ item.slug) ~ '#yorumlar')|url_encode }}">{{ core_e(core__('showcase.login_to_review')) }}</a></p>
+          {% endif %}
+
+          {% for r in reviews %}
+            <article class="sc-rev" id="yorum-{{ r.id }}">
+              <div class="head">
+                <img src="{{ core_e(r.user.avatar_path|default('') != '' ? asset_url(r.user.avatar_path) : avatar_fallback_url(r.user.username|default('User'))) }}" alt="" width="28" height="28" loading="lazy">
+                <b>{{ core_e(r.user.username|default('-')) }}</b> · {{ r.created_at ? r.created_at.diffForHumans() : '' }}{% if r.rating %} · {{ r.rating }}/5{% endif %}{% if r.edited_at %} · {{ core_e(core__('showcase.edited')) }}{% endif %}
+                {% if user and (user.id == r.user_id or manage) %}
+                  <form method="post" action="{{ core_url('vitrin/yorum/' ~ r.id ~ '/sil') }}" data-confirm="{{ core__('showcase.confirm_delete')|e('html_attr') }}" style="margin-left:auto">{{ core_csrf_field('showcase')|raw }}<button class="sc-linkbtn" type="submit">{{ core_e(core__('showcase.delete')) }}</button></form>
+                {% endif %}
+              </div>
+              <div>{{ core_e(r.body)|nl2br }}</div>
+              {% for rp in r.replies %}
+                <div class="sc-reply"><small>{{ core_e(core__('showcase.author_reply')) }} · {{ core_e(rp.user.username|default('-')) }}</small>{{ core_e(rp.body)|nl2br }}</div>
+              {% endfor %}
+              {% if manage %}
+                <details><summary class="sc-linkbtn" style="cursor:pointer">{{ core_e(core__('showcase.reply')) }}</summary>
+                  <form method="post" action="{{ core_url('vitrin/yorum/' ~ r.id ~ '/yanit') }}" class="sc-field" style="margin-top:var(--s2)">{{ core_csrf_field('showcase')|raw }}
+                    <textarea class="sc-textarea" name="body" required maxlength="3000" style="min-height:70px" aria-label="{{ core_e(core__('showcase.reply')) }}"></textarea>
+                    <div><button class="sc-btn sc-btn--sm sc-btn--primary" type="submit">{{ core_e(core__('showcase.review_send')) }}</button></div>
+                  </form>
+                </details>
+              {% endif %}
+            </article>
+          {% else %}<div class="sc-empty"><strong>{{ core_e(core__('showcase.no_reviews')) }}</strong></div>{% endfor %}
+        </section>
+      </div>
+    </div>
+
+    <aside class="sc-side">
+      {% include '@Showcase/frontend/partials/cta.html.twig' %}
+
+      <section class="sc-block">
+        <h2 class="sc-bh">{{ core_e(core__('showcase.info')) }}</h2>
+        <table class="sc-info">
+          {% if latest %}
+            <tr><th>{{ core_e(core__('showcase.version')) }}</th><td>{{ core_e(latest.version) }}</td></tr>
+            <tr><th>{{ core_e(core__('showcase.updated')) }}</th><td>{{ latest.created_at ? latest.created_at|date('d.m.Y') : '-' }}</td></tr>
+          {% endif %}
+          {% if item.published_at %}<tr><th>{{ core_e(core__('showcase.published_on')) }}</th><td>{{ item.published_at|date('d.m.Y') }}</td></tr>{% endif %}
+          {% if latest and (latest.compat_min or latest.compat_max) %}<tr><th>{{ core_e(core__('showcase.compat')) }}</th><td>{{ core_e(m.compat(latest.compat_min, latest.compat_max)) }}</td></tr>{% endif %}
+          {% if latest and latest.file_size %}<tr><th>{{ core_e(core__('showcase.size')) }}</th><td>{{ (latest.file_size / 1048576)|number_format(2, ',', '.') }} MB</td></tr>{% endif %}
+          <tr><th>{{ core_e(core__('showcase.downloads')) }}</th><td>{{ item.download_count|number_format(0, ',', '.') }}</td></tr>
+          {% if item.license %}<tr><th>{{ core_e(core__('showcase.license')) }}</th><td>{{ core_e(item.license) }}</td></tr>{% endif %}
+          {% if item.category %}<tr><th>{{ core_e(core__('showcase.category')) }}</th><td>{{ core_e(item.category.name) }}</td></tr>{% endif %}
+        </table>
+        {% if item.demo_url or item.support_url or canReport %}<div class="sc-links">
+          {% if item.demo_url %}<a href="{{ core_e(item.demo_url) }}" target="_blank" rel="nofollow noopener noreferrer ugc">{{ core_e(core__('showcase.demo')) }} ↗</a>{% endif %}
+          {% if item.support_url %}<a href="{{ core_e(item.support_url) }}" target="_blank" rel="nofollow noopener noreferrer ugc">{{ core_e(core__('showcase.support')) }} ↗</a>{% endif %}
+          {% if canReport %}<a href="#" class="sc-muted" data-sc-open="sc-report">{{ core_e(core__('showcase.report')) }}</a>{% endif %}
+        </div>{% endif %}
+        <p class="sc-fine">{{ core_e(core__('showcase.disclaimer')) }}</p>
+      </section>
+
+      <section class="sc-block">
+        <div class="sc-author">
+          <img src="{{ core_e(item.user.avatar_path|default('') != '' ? asset_url(item.user.avatar_path) : avatar_fallback_url(item.user.username|default('User'))) }}" alt="" width="40" height="40">
+          <div><b>{{ core_e(item.user.username|default('-')) }}</b><span class="sc-small sc-muted">{{ core_e(core__('showcase.author_count', {count: authorCount})) }}</span><br><a class="sc-small" href="{{ core_url('vitrin/kullanici/' ~ item.user.username) }}">{{ core_e(core__('showcase.author_all')) }}</a></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  {% if canReport %}
+    <dialog id="sc-report" class="sc-dlg">
+      <form method="post" action="{{ core_url('vitrin/' ~ item.slug ~ '/rapor') }}" class="sc-form">
+        {{ core_csrf_field('showcase')|raw }}
+        <h2>{{ core_e(core__('showcase.report')) }}</h2>
+        <div class="sc-field"><label for="sc-reason">{{ core_e(core__('showcase.report_reason')) }}</label>
+          <select id="sc-reason" class="sc-select" name="reason">{% for r in ['malware', 'copyright', 'broken', 'spam', 'other'] %}<option value="{{ r }}">{{ core_e(core__('showcase.reason_' ~ r)) }}</option>{% endfor %}</select></div>
+        <div class="sc-field"><label for="sc-rnote">{{ core_e(core__('showcase.report_note')) }}</label><textarea id="sc-rnote" class="sc-textarea" name="note" maxlength="500" style="min-height:80px"></textarea></div>
+        <div class="sc-actions"><button class="sc-btn sc-btn--primary" type="submit">{{ core_e(core__('showcase.review_send')) }}</button><button class="sc-btn" type="submit" formmethod="dialog" formnovalidate>{{ core_e(core__('showcase.cancel')) }}</button></div>
+      </form>
+    </dialog>
+  {% endif %}
+</div>
+<script src="{{ core_url('vitrin/varlik/betik') }}?v={{ scAssetVer }}"></script>
+{% endblock %}
+

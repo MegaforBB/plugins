@@ -1,0 +1,114 @@
+{% extends 'base.html.twig' %}
+{% set s = settings ?? {} %}
+{% set selectedForums = selectedForums ?? [] %}
+{% set users = users ?? [] %}
+{% block content %}
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-2 align-items-center">
+            <div class="col">
+                <h2 class="page-title">{{ lang('admin.ai_auto_reply.title')|e }}</h2>
+                <div class="text-muted mt-1">{{ lang('admin.ai_auto_reply.subtitle')|e }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="page-body">
+    <div class="container-xl">
+        {% for msg in app.session.getFlashBag().get('admin_success', []) %}
+        <div class="alert alert-success" role="alert">{{ core_e(msg) }}</div>
+        {% endfor %}
+        {% for msg in app.session.getFlashBag().get('admin_error', []) %}
+        <div class="alert alert-danger" role="alert">{{ core_e(msg) }}</div>
+        {% endfor %}
+
+        <div class="card">
+            <form action="{{ core_url(adminPath ~ '/ai-auto-reply/save') }}" method="post">
+                {{ core_csrf_field('admin_ai_auto_reply_save')|raw }}
+                <div class="card-body">
+                    <div class="mb-3">
+                        <input type="hidden" name="enabled" value="0">
+                        <label class="form-check form-switch">
+                            <input type="checkbox" name="enabled" value="1" class="form-check-input" {{ s.enabled ? 'checked' : '' }}>
+                            <span class="form-check-label">{{ lang('admin.ai_auto_reply.enabled')|e }}</span>
+                        </label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ lang('admin.ai_auto_reply.api_key')|e }}</label>
+                        <input type="password" name="openai_api_key" class="form-control" value="" autocomplete="off" placeholder="{{ (s.has_api_key ? lang('admin.ai_auto_reply.api_key_saved_ph') : 'sk-...')|e('html_attr') }}">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Base URL</label>
+                            <input type="text" name="base_url" class="form-control" value="{{ core_e(s.base_url ?? 'https://api.openai.com/v1') }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Model</label>
+                            <input type="text" name="model" class="form-control" value="{{ core_e(s.model ?? 'gpt-4o-mini') }}">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">{{ lang('admin.ai_auto_reply.bot_user')|e }}</label>
+                            <select name="bot_user_id" class="form-select">
+                                {% for u in users %}
+                                <option value="{{ u.id }}" {{ (s.bot_user_id ?? 1) == u.id ? 'selected' : '' }}>
+                                    {{ core_e(u.username) }}{% if u.role %} — {{ core_e(u.role.name) }}{% endif %} (ID {{ u.id }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">{{ lang('admin.ai_auto_reply.max_chars')|e }}</label>
+                            <input type="number" min="300" max="4000" name="max_chars" class="form-control" value="{{ s.max_chars ?? 1200 }}">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">{{ lang('admin.ai_auto_reply.per_minute')|e }}</label>
+                            <input type="number" min="1" max="50" name="max_per_minute" class="form-control" value="{{ s.max_per_minute ?? 3 }}">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">{{ lang('admin.ai_auto_reply.daily_quota')|e }}</label>
+                            <input type="number" min="1" max="5000" name="daily_quota" class="form-control" value="{{ s.daily_quota ?? 100 }}">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">{{ lang('admin.ai_auto_reply.per_topic')|e }}</label>
+                            <input type="number" min="1" max="20" name="max_replies_per_topic" class="form-control" value="{{ s.max_replies_per_topic ?? 3 }}">
+                            <small class="form-hint">{{ lang('admin.ai_auto_reply.per_topic_hint')|e }}</small>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">{{ lang('admin.ai_auto_reply.mention_limit')|e }}</label>
+                            <input type="number" min="1" max="100" name="max_mention_replies_per_topic" class="form-control" value="{{ s.max_mention_replies_per_topic ?? 8 }}">
+                            <small class="form-hint">{{ lang('admin.ai_auto_reply.mention_limit_hint')|e }}</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ lang('admin.ai_auto_reply.forums')|e }}</label>
+                        <select name="forum_ids[]" class="form-select" multiple size="10">
+                            {% for fo in forums %}
+                            <option value="{{ fo.id }}" {{ fo.id in selectedForums ? 'selected' : '' }}>
+                                {{ fo.category ? core_e(fo.category.name) ~ ' › ' : '' }}{{ core_e(fo.name) }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-hint">{{ lang('admin.ai_auto_reply.forums_hint')|e }}</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ lang('admin.ai_auto_reply.system_prompt')|e }}</label>
+                        <textarea name="prompt" class="form-control" rows="5">{{ core_e(s.prompt ?? '') }}</textarea>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">{{ lang('admin.common.save')|e }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

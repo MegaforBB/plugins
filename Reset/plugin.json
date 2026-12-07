@@ -1,0 +1,6 @@
+{
+    "name": "Sistem Sıfırlama",
+    "version": "1.0.0",
+    "description": "Forum içeriğini (konular, mesajlar, üyeler vb.) tamamen siler. Tehlikeli bir araç olduğu için çekirdekten çıkarıldı; yalnızca gerektiğinde etkinleştirin.",
+    "author": "MegaforBB"
+}

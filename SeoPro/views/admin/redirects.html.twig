@@ -1,0 +1,26 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@SeoPro/admin/_nav.html.twig' with { tab: 'redirects' } %}
+  <form method="post" action="{{ core_url(adminPath ~ '/seo/redirects') }}" class="card shadow-sm mb-3"><div class="card-body row g-2 align-items-end">
+    {{ core_csrf_field('seopro_admin')|raw }}
+    <div class="col-md-3"><label class="form-label">{{ core_e(core__('seopro.red_source')) }}</label><input class="form-control" name="source" required placeholder="/eski-adres"></div>
+    <div class="col-md-3"><label class="form-label">{{ core_e(core__('seopro.red_target')) }}</label><input class="form-control" name="target" placeholder="/yeni-adres"></div>
+    <div class="col-md-2"><label class="form-label">{{ core_e(core__('seopro.red_match')) }}</label><select class="form-select" name="match_type"><option value="exact">exact</option><option value="prefix">prefix</option><option value="regex">regex</option></select></div>
+    <div class="col-md-1"><label class="form-label">{{ core_e(core__('seopro.red_code')) }}</label><select class="form-select" name="code">{% for c in codes %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-check"><input class="form-check-input" type="checkbox" name="preserve_query"><span class="form-check-label">{{ core_e(core__('seopro.red_query')) }}</span></label></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100" type="submit" {{ canManage ? '' : 'disabled' }}>+</button></div>
+  </div></form>
+  <div class="card shadow-sm"><div class="table-responsive"><table class="table table-vcenter mb-0">
+    <thead><tr><th>{{ core_e(core__('seopro.red_source')) }}</th><th>{{ core_e(core__('seopro.red_target')) }}</th><th>{{ core_e(core__('seopro.red_match')) }}</th><th>{{ core_e(core__('seopro.red_code')) }}</th><th>{{ core_e(core__('seopro.red_hits')) }}</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{{ r.is_active ? '' : 'text-muted' }}"><td><code>{{ core_e(r.source_path) }}</code></td><td>{{ core_e(r.target_url) }}</td><td>{{ r.match_type }}</td><td>{{ r.code }}</td><td>{{ r.hit_count }}</td>
+        <td class="text-end"><div class="d-flex gap-1 justify-content-end">
+          <form method="post" action="{{ core_url(adminPath ~ '/seo/redirects/' ~ r.id ~ '/toggle') }}">{{ core_csrf_field('seopro_admin')|raw }}<button class="btn btn-sm btn-outline-secondary">{{ r.is_active ? core__('seopro.red_disable') : core__('seopro.red_enable') }}</button></form>
+          <form method="post" action="{{ core_url(adminPath ~ '/seo/redirects/' ~ r.id ~ '/delete') }}" data-confirm="{{ core__('seopro.confirm_delete')|e('html_attr') }}">{{ core_csrf_field('seopro_admin')|raw }}<button class="btn btn-sm btn-outline-danger">{{ core_e(core__('seopro.delete')) }}</button></form>
+        </div></td></tr>
+    {% else %}<tr><td colspan="6" class="text-center text-muted py-4">—</td></tr>{% endfor %}
+    </tbody></table></div></div>
+</div>
+{% endblock %}

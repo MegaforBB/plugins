@@ -1,0 +1,16 @@
+{# post, size: row|wide|xs. Gerçek kapak varsa o; yoksa kategori renginde düz zemin + monogram (gradyan/baloncuk yok). #}
+{% set cls = {row: 'bl-cv', wide: 'bl-cv bl-cv--wide', xs: 'bl-cv bl-cv--xs'}[size|default('row')] %}
+{% if post.cover_path %}
+  <span class="{{ cls }}"><img src="{{ core_e(asset_url(post.cover_path)) }}" alt="{{ core_e(post.cover_alt|default('')) }}" loading="lazy"></span>
+{% else %}
+  {% set words = post.title|split(' ') %}
+  {% set mono = (words[0]|slice(0, 1) ~ (words|length > 1 ? words[1]|slice(0, 1) : ''))|upper %}
+  {% set bg = post.category.color|default('#1B5E6B') %}
+  <span class="{{ cls }}" aria-hidden="true">
+    <svg viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <rect width="600" height="400" fill="{{ bg }}"/>
+      <rect x="0" y="0" width="600" height="14" fill="#F2C94C"/>
+      <text x="48" y="{{ mono|length == 1 ? 290 : 262 }}" font-family="Georgia,'Times New Roman',serif" font-size="{{ mono|length == 1 ? 230 : 160 }}" font-weight="700" fill="#fff">{{ mono }}</text>
+    </svg>
+  </span>
+{% endif %}

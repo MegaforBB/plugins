@@ -1,0 +1,27 @@
+{% extends "base.html.twig" %}
+{% block head_extra %}<link rel="stylesheet" href="{{ core_url('vitrin/varlik/stil') }}?v={{ scAssetVer }}"><script>document.documentElement.classList.add('sc-js')</script>{% endblock %}
+
+{% block content %}
+<main class="sc-wrap">
+  <h1 class="sc-title">{{ core_e(core__('showcase.add_version')) }} — {{ core_e(item.title) }}</h1>
+  <form method="post" action="{{ core_url('vitrin/' ~ item.slug ~ '/surum') }}" enctype="multipart/form-data" class="sc-form">
+    {{ core_csrf_field('showcase')|raw }}
+    <fieldset>
+      <legend>{{ core_e(core__('showcase.step_file')) }}</legend>
+      <div class="sc-field"><label for="v-pkg">{{ core_e(core__('showcase.package')) }}</label>
+        <div class="sc-drop" data-sc="drop"><i class="fa-solid fa-file-zipper" aria-hidden="true"></i><input id="v-pkg" type="file" name="package" accept=".zip,application/zip">
+          <small class="sc-muted">{{ core_e(core__('showcase.package_hint', {mb: maxFileMb})) }}</small><span class="sc-drop__names"></span></div></div>
+      <div class="sc-field"><label for="v-dl">{{ core_e(core__('showcase.download_url')) }}</label><input id="v-dl" class="sc-input" type="url" name="download_url" maxlength="500" placeholder="https://"><small>{{ core_e(core__('showcase.download_url_hint')) }}</small></div>
+      <div class="sc-row2">
+        <div class="sc-field"><label for="v-ver">{{ core_e(core__('showcase.version')) }} *</label><input id="v-ver" class="sc-input" name="version" maxlength="32" required placeholder="1.0.1"></div>
+        <div class="sc-field"><label>{{ core_e(core__('showcase.compat')) }}</label>
+          <div class="sc-row2"><input class="sc-input" name="compat_min" maxlength="32" placeholder="min" aria-label="min"><input class="sc-input" name="compat_max" maxlength="32" placeholder="max" aria-label="max"></div></div>
+      </div>
+      <div class="sc-field"><label for="v-log">{{ core_e(core__('showcase.changelog')) }} *</label><textarea id="v-log" class="sc-textarea" name="changelog" required style="min-height:100px"></textarea></div>
+    </fieldset>
+    <p class="sc-alert">{{ core_e(core__('showcase.version_review_note')) }}</p>
+    <div class="sc-actions"><button class="sc-btn sc-btn--primary sc-btn--lg" type="submit">{{ core_e(core__('showcase.upload')) }}</button><a class="sc-btn sc-btn--lg" href="{{ core_url('vitrin/' ~ item.slug) }}">{{ core_e(core__('showcase.cancel')) }}</a></div>
+  </form>
+</main>
+<script src="{{ core_url('vitrin/varlik/betik') }}?v={{ scAssetVer }}"></script>
+{% endblock %}

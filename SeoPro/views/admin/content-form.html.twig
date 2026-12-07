@@ -1,0 +1,14 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@SeoPro/admin/_nav.html.twig' with { tab: 'content' } %}
+  <h3>{{ core_e(core__('seopro.ctype_' ~ type)) }} #{{ core_e(key) }}</h3>
+  <form method="post" action="{{ core_url(adminPath ~ '/seo/content/' ~ type ~ '/' ~ key) }}" class="card shadow-sm"><div class="card-body">
+    {{ core_csrf_field('seopro_admin')|raw }}
+    <label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="is_enabled" {{ row.is_enabled is null or row.is_enabled ? 'checked' : '' }}><span class="form-check-label">{{ core_e(core__('seopro.f_is_enabled')) }}</span></label>
+    {% set inherit = {} %}
+    {% include '@SeoPro/admin/_fields.html.twig' %}
+    <div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit">{{ core_e(core__('seopro.save')) }}</button><a class="btn btn-outline-secondary" href="{{ core_url(adminPath ~ '/seo/content?type=' ~ type) }}">{{ core_e(core__('seopro.back')) }}</a></div>
+  </div></form>
+</div>
+{% endblock %}

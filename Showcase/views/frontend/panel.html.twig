@@ -1,0 +1,66 @@
+{% extends "base.html.twig" %}
+{% block head_extra %}<link rel="stylesheet" href="{{ core_url('vitrin/varlik/stil') }}?v={{ scAssetVer }}"><script>document.documentElement.classList.add('sc-js')</script>{% endblock %}
+
+{% block content %}
+<main class="sc-wrap">
+  <header class="sc-top">
+    <div><h1>{{ core_e(core__('showcase.panel_title')) }}</h1></div>
+    <a class="sc-btn sc-btn--primary" href="{{ core_url('vitrin/yeni') }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{ core_e(core__('showcase.share_btn')) }}</a>
+  </header>
+
+  <section class="sc-stats">
+    <div class="sc-panel sc-stat"><span class="sc-muted">{{ core_e(core__('showcase.stat_items')) }}</span><b>{{ stats.items }}</b></div>
+    <div class="sc-panel sc-stat"><span class="sc-muted">{{ core_e(core__('showcase.stat_downloads')) }}</span><b>{{ stats.downloads }}</b></div>
+    <div class="sc-panel sc-stat"><span class="sc-muted">{{ core_e(core__('showcase.stat_sales')) }}</span><b>{{ stats.sales }}</b></div>
+    <div class="sc-panel sc-stat"><span class="sc-muted">{{ core_e(core__('showcase.stat_earned')) }}</span><b>{{ stats.earned }}</b></div>
+  </section>
+
+  {% if pendingOrders|length %}
+    <section class="sc-panel">
+      <h2><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> {{ core_e(core__('showcase.pending_orders')) }}</h2>
+      {% for o in pendingOrders %}
+        <div class="sc-prow" style="grid-template-columns:1fr auto">
+          <div><strong>{{ core_e(o.buyer.username|default('-')) }}</strong> → <a href="{{ core_url('vitrin/' ~ o.item.slug) }}">{{ core_e(o.item.title) }}</a>
+            <div class="sc-muted">{{ core_e(o.buyer_note|default('')) }}</div></div>
+          <form method="post" action="{{ core_url('vitrin/siparis/' ~ o.id ~ '/karar') }}" class="sc-actions">{{ core_csrf_field('showcase')|raw }}
+            <button class="sc-btn sc-btn--sm sc-btn--primary" name="decision" value="approve">{{ core_e(core__('showcase.approve')) }}</button>
+            <button class="sc-btn sc-btn--sm sc-btn--danger" name="decision" value="reject">{{ core_e(core__('showcase.reject')) }}</button></form>
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+  <section class="sc-panel">
+    <h2>{{ core_e(core__('showcase.my_items')) }}</h2>
+    {% for item in items %}
+      <div class="sc-prow">
+        <div class="sc-cover">{% if item.cover_path %}<img src="{{ core_e(asset_url(item.cover_path)) }}" alt="" loading="lazy">{% else %}<i class="fa-solid fa-box" aria-hidden="true"></i>{% endif %}</div>
+        <div>
+          <a href="{{ core_url('vitrin/' ~ item.slug) }}"><strong>{{ core_e(item.title) }}</strong></a>
+          <span class="sc-badge sc-badge--{{ item.status == 'published' ? 'live' : item.status }}">{{ core_e(core__('showcase.status_' ~ item.status)) }}</span>
+          <div class="sc-meta"><span>{{ core_e(core__('showcase.type_' ~ item.type)) }}</span><span><i class="fa-solid fa-download" aria-hidden="true"></i> {{ item.download_count }}</span>{% if item.review_count %}{% include '@Showcase/frontend/partials/stars.html.twig' with { rating: item.rating, count: item.review_count } %}{% endif %}</div>
+          {% if item.status == 'rejected' and item.reject_reason %}<div class="sc-alert sc-alert--bad" style="margin-top:6px">{{ core_e(core__('showcase.reject_reason')) }}: {{ core_e(item.reject_reason) }}</div>{% endif %}
+        </div>
+        <div class="sc-actions">
+          <a class="sc-btn sc-btn--sm" href="{{ core_url('vitrin/' ~ item.slug ~ '/duzenle') }}">{{ core_e(core__('showcase.edit')) }}</a>
+          <a class="sc-btn sc-btn--sm" href="{{ core_url('vitrin/' ~ item.slug ~ '/surum') }}">{{ core_e(core__('showcase.add_version')) }}</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="sc-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><p>{{ core_e(core__('showcase.panel_empty')) }}</p><a class="sc-btn sc-btn--primary" href="{{ core_url('vitrin/yeni') }}">{{ core_e(core__('showcase.share_btn')) }}</a></div>
+    {% endfor %}
+  </section>
+
+  <section class="sc-panel">
+    <h2>{{ core_e(core__('showcase.my_purchases')) }}</h2>
+    {% for o in purchases %}
+      <div class="sc-prow" style="grid-template-columns:1fr auto">
+        <div><a href="{{ core_url('vitrin/' ~ o.item.slug) }}"><strong>{{ core_e(o.item.title) }}</strong></a> <span class="sc-badge sc-badge--{{ o.status == 'paid' ? 'live' : 'pending' }}">{{ core_e(core__('showcase.order_' ~ o.status)) }}</span>
+          <div class="sc-muted">{{ o.price_cents }} {{ o.currency == 'POINTS' ? core__('showcase.points') : o.currency }} · {{ o.created_at ? o.created_at|date('d.m.Y') : '' }}</div></div>
+        {% if o.status == 'paid' and o.item.latest_version_id %}<a class="sc-btn sc-btn--sm sc-btn--primary" data-sc-download href="{{ core_url('vitrin/' ~ o.item.slug ~ '/indir/' ~ o.item.latest_version_id) }}"><i class="fa-solid fa-download" aria-hidden="true"></i> {{ core_e(core__('showcase.download')) }}</a>{% endif %}
+      </div>
+    {% else %}<p class="sc-muted">{{ core_e(core__('showcase.no_purchases')) }}</p>{% endfor %}
+  </section>
+</main>
+<script src="{{ core_url('vitrin/varlik/betik') }}?v={{ scAssetVer }}"></script>
+{% endblock %}

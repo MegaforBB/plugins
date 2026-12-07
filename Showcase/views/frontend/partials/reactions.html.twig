@@ -1,0 +1,7 @@
+{# item, reactionTypes, reactionCounts, myReaction, interactive (bool). Düz metin düğmeler, ikon yok. #}
+<form method="post" action="{{ core_url('vitrin/' ~ item.slug ~ '/tepki') }}" class="sc-react" data-sc-react>
+  {{ core_csrf_field('showcase')|raw }}
+  {% for type, icon in reactionTypes %}
+    <button type="{{ interactive ? 'submit' : 'button' }}" name="type" value="{{ type }}" aria-pressed="{{ myReaction == type ? 'true' : 'false' }}" {{ interactive ? '' : 'disabled' }}>{{ core_e(core__('showcase.react_' ~ type)) }}<b aria-live="polite">{{ reactionCounts[type]|default(0) }}</b></button>
+  {% endfor %}
+</form>

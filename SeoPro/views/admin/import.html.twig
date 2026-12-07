@@ -1,0 +1,21 @@
+{% extends "base.html.twig" %}
+{% block content %}
+<div class="container-xl py-3">
+  {% include '@SeoPro/admin/_nav.html.twig' with { tab: 'import' } %}
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="card shadow-sm"><div class="card-header fw-semibold">{{ core_e(core__('seopro.export')) }}</div><div class="card-body">
+      <p class="text-muted">{{ core_e(core__('seopro.export_hint')) }}</p>
+      <a class="btn btn-outline-primary" href="{{ core_url(adminPath ~ '/seo/export') }}">{{ core_e(core__('seopro.export_btn')) }}</a>
+    </div></div></div>
+    <div class="col-lg-6"><form method="post" action="{{ core_url(adminPath ~ '/seo/import') }}" enctype="multipart/form-data" class="card shadow-sm"><div class="card-body d-grid gap-2">
+      {{ core_csrf_field('seopro_admin')|raw }}
+      <h5>{{ core_e(core__('seopro.import')) }}</h5>
+      <input class="form-control" type="file" name="csv" accept=".csv,text/csv" required>
+      <select class="form-select" name="mode"><option value="fill">{{ core_e(core__('seopro.import_fill')) }}</option><option value="overwrite">{{ core_e(core__('seopro.import_overwrite')) }}</option></select>
+      <small class="text-muted">{{ core_e(core__('seopro.import_hint')) }}</small>
+      <button class="btn btn-primary" type="submit">{{ core_e(core__('seopro.import_btn')) }}</button>
+    </div></form></div>
+  </div>
+  <div class="card shadow-sm mt-3"><div class="card-header fw-semibold">{{ core_e(core__('seopro.csv_columns')) }}</div><div class="card-body"><code style="white-space:normal">{{ columns|join(', ') }}</code></div></div>
+</div>
+{% endblock %}

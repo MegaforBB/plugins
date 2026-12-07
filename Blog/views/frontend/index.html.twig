@@ -1,0 +1,75 @@
+{% extends "base.html.twig" %}
+{% block head_extra %}<link rel="stylesheet" href="{{ core_url('blog/varlik/stil') }}?v={{ blAssetVer }}">{% endblock %}
+
+{% block content %}
+{% set kind = ctx.kind %}
+{% set curCat = kind == 'category' ? ctx.category.slug : '' %}
+<div class="bl-wrap">
+  <header class="bl-top">
+    <div>
+      <h1>{{ core_e(blogTitle) }}</h1>
+      <span class="bl-muted">{{ core_e(blog_desc_line|default(core__('blog.page_desc'))) }}</span>
+    </div>
+    <div class="bl-top__act">
+      {% if bs.rss %}<a class="bl-btn" href="{{ core_url('blog/feed') }}" rel="alternate" type="application/rss+xml">RSS</a>{% endif %}
+      {% if user %}<a class="bl-btn" href="{{ core_url('blog/yazilarim') }}">{{ core_e(core__('blog.mine')) }}</a>{% endif %}
+      {% if canWrite %}<a class="bl-btn bl-btn--primary" href="{{ core_url('blog/yaz') }}">{{ core_e(core__('blog.write_btn')) }}</a>{% endif %}
+    </div>
+  </header>
+
+  {% if cats|length %}
+  <nav class="bl-cats" aria-label="{{ core_e(core__('blog.categories')) }}">
+    <a href="{{ core_url('blog') }}" {% if kind == 'all' %}aria-current="page"{% endif %}>{{ core_e(core__('blog.all')) }}</a>
+    {% for c in cats %}<a href="{{ core_url('blog/kategori/' ~ c.slug) }}" {% if curCat == c.slug %}aria-current="page"{% endif %}>{{ core_e(c.name) }}{% if c.post_count %} ({{ c.post_count }}){% endif %}</a>{% endfor %}
+  </nav>
+  {% endif %}
+
+  <div class="bl-layout{{ widgets|length ? '' : ' bl-layout--single' }}">
+    <main>
+      {% if kind == 'tag' %}<p class="bl-sum">{{ core_e(core__('blog.tag_line', {name: ctx.tag.name})) }} · <a href="{{ core_url('blog') }}">{{ core_e(core__('blog.clear')) }}</a></p>
+      {% elseif kind == 'archive' %}<p class="bl-sum">{{ core_e(core__('blog.archive_line', {label: ctx.label})) }} · <a href="{{ core_url('blog') }}">{{ core_e(core__('blog.clear')) }}</a></p>
+      {% elseif kind == 'author' %}<p class="bl-sum">{{ core_e(core__('blog.author_line', {name: ctx.author.username})) }} · <a href="{{ core_url('blog') }}">{{ core_e(core__('blog.clear')) }}</a></p>
+      {% elseif kind == 'search' %}<p class="bl-sum">{{ core_e(core__('blog.search_line', {q: ctx.q, n: pagination.total})) }} · <a href="{{ core_url('blog') }}">{{ core_e(core__('blog.clear')) }}</a></p>
+      {% elseif kind == 'category' and ctx.category.description %}<p class="bl-sum">{{ core_e(ctx.category.description) }}</p>
+      {% endif %}
+
+      {% if hero %}
+        <article class="bl-hero">
+          <a href="{{ core_url('blog/' ~ hero.slug) }}" tabindex="-1" aria-hidden="true">{% include '@Blog/frontend/partials/cover.html.twig' with { post: hero, size: 'wide' } %}</a>
+          <div>
+            <span class="bl-flag">{{ core_e(core__('blog.featured')) }}</span>{% if hero.category %}<a class="bl-cat" style="--c:{{ hero.category.color }}" href="{{ core_url('blog/kategori/' ~ hero.category.slug) }}">{{ core_e(hero.category.name) }}</a>{% endif %}
+            <h2 class="bl-hero__t"><a href="{{ core_url('blog/' ~ hero.slug) }}">{{ core_e(hero.title) }}</a></h2>
+            <p>{{ core_e(hero.excerpt) }}</p>
+            {% include '@Blog/frontend/partials/meta.html.twig' with { post: hero } %}
+          </div>
+        </article>
+        <div style="height:var(--s4)"></div>
+      {% endif %}
+
+      {% if posts|length %}
+        <div class="{{ layoutMode == 'grid' ? 'bl-grid' : 'bl-posts' }}">
+          {% for p in posts %}{% include '@Blog/frontend/partials/post-row.html.twig' with { post: p } %}{% endfor %}
+        </div>
+      {% elseif not hero %}
+        <div class="bl-empty">{{ core_e(core__(kind == 'all' ? 'blog.empty' : 'blog.empty_filter')) }}</div>
+      {% endif %}
+
+      {% if pagination.last > 1 %}
+        {% set pg = pagination.page %}{% set lastp = pagination.last %}
+        <nav class="bl-pager" aria-label="{{ core_e(core__('blog.pages')) }}">
+          {% set shown = [] %}
+          {% for n in 1..lastp %}
+            {% if n == 1 or n == lastp or (n >= pg - 1 and n <= pg + 1) %}
+              {% if shown|length and (n - shown|last) > 1 %}<span aria-hidden="true">…</span>{% endif %}
+              {% if n == pg %}<span aria-current="page">{{ n }}</span>{% else %}<a href="{{ core_url(ctx.path) }}?{{ qs }}{{ qs ? '&' : '' }}page={{ n }}">{{ n }}</a>{% endif %}
+              {% set shown = shown|merge([n]) %}
+            {% endif %}
+          {% endfor %}
+        </nav>
+      {% endif %}
+    </main>
+    {% if widgets|length %}<aside class="bl-aside" aria-label="{{ core_e(core__('blog.widgets')) }}">{% include '@Blog/frontend/partials/widgets.html.twig' %}</aside>{% endif %}
+  </div>
+</div>
+{% include '@Blog/frontend/partials/js.html.twig' %}
+{% endblock %}
